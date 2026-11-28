@@ -1,20 +1,24 @@
 /* TalkPics service worker: guarda la app en el dispositivo para que abra sin internet.
    Para publicar una actualización, cambia el número de VERSION y, igual, APP_VER en TalkPics.html. */
-const VERSION = "talkpics-v42";
+const VERSION = "talkpics-v43";
 // Herramienta de "quitar el fondo" (carpeta bg/, unos 8 MB de descarga): caché aparte que NO se borra al cambiar VERSION,
 // para no volver a descargarla en cada actualización. Si cambian esos archivos, sube este número.
 const BG_CACHE = "tp-bgtool-1";
+// Imprescindibles: si falla uno, la instalación falla (mejor que una app a medias).
 const CORE = [
   "./", "index.html", "TalkPics.html", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png",
-  "apple-touch-icon.png", "favicon.png", "qr-talkpics.png", "og.png"
+  "apple-touch-icon.png", "favicon.png"
 ];
+// Opcionales: si fallan, la instalación sigue.
+const OPTIONAL = ["qr-talkpics.png", "og.png"];
 
 self.addEventListener("install", e => {
   // cache: "reload": la versión nueva se descarga de la web, nunca de la caché HTTP del navegador,
   // que podría devolver los archivos viejos y dejar una versión nueva con contenido antiguo.
   e.waitUntil(caches.open(VERSION)
-    .then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" }))))
+    .then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))
+      .then(() => Promise.allSettled(OPTIONAL.map(u => c.add(new Request(u, { cache: "reload" }))))))
     .then(() => self.skipWaiting()));
 });
 
@@ -54,10 +58,12 @@ self.addEventListener("fetch", e => {
 
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const cached = await cache.match(req, { ignoreSearch: true });
+    // Clave sin query: ?source=pwa, ?source=twa o ?lang=xx comparten una sola entrada.
+    const key = new Request(url.origin + url.pathname);
+    const cached = await cache.match(key);
     // Actualiza en segundo plano; la próxima apertura ya trae la versión nueva.
     const refresh = fetch(req).then(res => {
-      if (res && res.ok) cache.put(req, res.clone());
+      if (res && res.ok) cache.put(key, res.clone());
       return res;
     }).catch(() => null);
     if (cached) { e.waitUntil(refresh); return cached; }
