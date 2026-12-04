@@ -1,0 +1,61 @@
+// Smoke test: opens the app and the landing page in the 17 languages and fails
+// if the page throws a JavaScript error or the board shows no cards.
+// Runs offline: every request outside the local server is blocked.
+// Usage: node tests/smoke.mjs   (needs the "playwright" package and Chromium)
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { chromium } from "playwright";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const LANGS = ["es","ca","en","fr","it","pt","de","lv","uk","ru","ne","he","ar","zh-hans","zh-hant","ja","ko"];
+const TYPES = { ".html":"text/html; charset=utf-8", ".js":"text/javascript", ".mjs":"text/javascript",
+  ".json":"application/json", ".webmanifest":"application/manifest+json", ".png":"image/png",
+  ".svg":"image/svg+xml", ".jpg":"image/jpeg", ".mp4":"video/mp4", ".pdf":"application/pdf" };
+
+const server = http.createServer(async (req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^\/+/, "");
+  try {
+    const body = await readFile(join(ROOT, path || "index.html"));
+    res.writeHead(200, { "Content-Type": TYPES[extname(path)] || "application/octet-stream" });
+    res.end(body);
+  } catch { res.writeHead(404); res.end(); }
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const browser = await chromium.launch();
+const failures = [];
+
+async function check(url, lang, test) {
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+  await ctx.route("**/*", route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  try {
+    await page.goto(base + url, { waitUntil: "load" });
+    await page.waitForTimeout(500);
+    await test(page);
+    const dir = await page.evaluate(() => document.documentElement.dir || "ltr");
+    if ((lang === "he" || lang === "ar") !== (dir === "rtl")) errors.push(`dir="${dir}"`);
+  } catch (e) { errors.push(e.message.split("\n")[0]); }
+  if (errors.length) failures.push(`${url}: ${errors.join(" | ")}`);
+  console.log(`${errors.length ? "FAIL" : "ok  "} ${url}`);
+  await ctx.close();
+}
+
+for (const lang of LANGS) {
+  await check(`TalkPics.html?lang=${lang}`, lang, async page => {
+    await page.waitForFunction(() => document.querySelector("#grid")?.childElementCount > 0, null, { timeout: 10000 });
+  });
+  await check(`index.html?lang=${lang}`, lang, async page => {
+    const shown = await page.evaluate(l => document.documentElement.lang === l, lang);
+    if (!shown) throw new Error(`html lang is not ${lang}`);
+  });
+}
+
+await browser.close();
+server.close();
+if (failures.length) { console.error(`\n${failures.length} failed:\n` + failures.join("\n")); process.exit(1); }
+console.log(`\nAll ${LANGS.length * 2} pages opened without errors.`);
