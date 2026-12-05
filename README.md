@@ -4,7 +4,7 @@ Free communication app (AAC) for non-speaking autistic people and their families
 
 - App: https://tinyurl.com/talkpics-app
 - Info page: https://tinyurl.com/talkpics-caa
-- Languages (17): Español, Català, English, Français, Italiano, Português, Deutsch, Latviešu, Українська, Русский, नेपाली, עברית, العربية, 简体中文, 繁體中文, 日本語, 한국어
+- Languages (23): Español, Català, English, Français, Italiano, Português, Deutsch, Latviešu, Українська, Русский, नेपाली, עברית, العربية, 简体中文, 繁體中文, 日本語, 한국어, हिन्दी, বাংলা, Bahasa Indonesia, اردو, Türkçe, Tiếng Việt
 
 ## Take the code and make your own version
 
