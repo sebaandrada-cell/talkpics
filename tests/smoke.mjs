@@ -48,6 +48,24 @@ async function check(url, lang, test) {
 for (const lang of LANGS) {
   await check(`TalkPics.html?lang=${lang}`, lang, async page => {
     await page.waitForFunction(() => document.querySelector("#grid")?.childElementCount > 0, null, { timeout: 10000 });
+    if (lang === "es") {
+      // Every base card must show a drawing: an image of a single colour is a blank card
+      // (v46 drew 🍽️, 🛏️, ▶️ and 🏖️ split in two and "Tengo hambre" and others came out empty).
+      const blank = await page.evaluate(async () => {
+        const out = [];
+        for (const p of state.pics) {
+          const im = new Image(); im.src = p.img;
+          try { await im.decode(); } catch { out.push(p.name); continue; }
+          const c = document.createElement("canvas"); c.width = c.height = 48;
+          const x = c.getContext("2d"); x.drawImage(im, 0, 0, 48, 48);
+          const d = x.getImageData(0, 0, 48, 48).data; let n = 0;
+          for (let i = 4; i < d.length; i += 4) if (Math.abs(d[i]-d[0]) + Math.abs(d[i+1]-d[1]) + Math.abs(d[i+2]-d[2]) > 24) n++;
+          if (n < 20) out.push(p.name);
+        }
+        return out;
+      });
+      if (blank.length) throw new Error(`blank card images: ${blank.join(", ")}`);
+    }
   });
   await check(`index.html?lang=${lang}`, lang, async page => {
     const shown = await page.evaluate(l => document.documentElement.lang === l, lang);
