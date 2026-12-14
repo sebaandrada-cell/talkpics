@@ -837,7 +837,7 @@
 const PRISTINE_HTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 /* ============ Almacenamiento local (IndexedDB, sin internet) ============ */
 /* Versión de la app: tiene que ser igual que VERSION en sw.js. Súbelos juntos en cada versión. */
-const APP_VER="talkpics-v46";
+const APP_VER="talkpics-v47";
 const verNum=v=>{ const m=/talkpics-v(\d+)/.exec(v||""); return m?+m[1]:0; };
 const DB_NAME="talkpics", STORE="kv";
 let db=null;
@@ -1015,11 +1015,21 @@ const ADD_V17=[["Basta","✋","#f8dcd6","respuestas"],["Mío","✊","#fdeacb","r
 const V17_NAMES={"ca":{"Basta":"Prou","Mío":"Meu","Ir":"Anar","Me duele la cabeza":"Em fa mal el cap","Me duele la barriga":"Em fa mal la panxa","Me duelen los dientes":"Em fan mal les dents","Me duele el oído":"Em fa mal l'orella","Me duele la pierna":"Em fa mal la cama","Me duele el brazo":"Em fa mal el braç","Me duele el pie":"Em fa mal el peu"},"en":{"Basta":"Stop","Mío":"Mine","Ir":"Go","Me duele la cabeza":"My head hurts","Me duele la barriga":"My tummy hurts","Me duelen los dientes":"My teeth hurt","Me duele el oído":"My ear hurts","Me duele la pierna":"My leg hurts","Me duele el brazo":"My arm hurts","Me duele el pie":"My foot hurts"},"fr":{"Basta":"Stop","Mío":"À moi","Ir":"Aller","Me duele la cabeza":"J'ai mal à la tête","Me duele la barriga":"J'ai mal au ventre","Me duelen los dientes":"J'ai mal aux dents","Me duele el oído":"J'ai mal à l'oreille","Me duele la pierna":"J'ai mal à la jambe","Me duele el brazo":"J'ai mal au bras","Me duele el pie":"J'ai mal au pied"},"it":{"Basta":"Basta","Mío":"Mio","Ir":"Andare","Me duele la cabeza":"Mi fa male la testa","Me duele la barriga":"Mi fa male la pancia","Me duelen los dientes":"Mi fanno male i denti","Me duele el oído":"Mi fa male l'orecchio","Me duele la pierna":"Mi fa male la gamba","Me duele el brazo":"Mi fa male il braccio","Me duele el pie":"Mi fa male il piede"},"pt":{"Basta":"Chega","Mío":"Meu","Ir":"Ir","Me duele la cabeza":"Minha cabeça dói","Me duele la barriga":"Minha barriga dói","Me duelen los dientes":"Meus dentes doem","Me duele el oído":"Meu ouvido dói","Me duele la pierna":"Minha perna dói","Me duele el brazo":"Meu braço dói","Me duele el pie":"Meu pé dói"},"de":{"Basta":"Stopp","Mío":"Meins","Ir":"Gehen","Me duele la cabeza":"Mein Kopf tut weh","Me duele la barriga":"Mein Bauch tut weh","Me duelen los dientes":"Meine Zähne tun weh","Me duele el oído":"Mein Ohr tut weh","Me duele la pierna":"Mein Bein tut weh","Me duele el brazo":"Mein Arm tut weh","Me duele el pie":"Mein Fuß tut weh"},"lv":{"Basta":"Pietiek","Mío":"Mans","Ir":"Iet","Me duele la cabeza":"Man sāp galva","Me duele la barriga":"Man sāp vēders","Me duelen los dientes":"Man sāp zobi","Me duele el oído":"Man sāp auss","Me duele la pierna":"Man sāp kāja","Me duele el brazo":"Man sāp roka","Me duele el pie":"Man sāp pēda"},"uk":{"Basta":"Досить","Mío":"Моє","Ir":"Йти","Me duele la cabeza":"Болить голова","Me duele la barriga":"Болить живіт","Me duelen los dientes":"Болять зуби","Me duele el oído":"Болить вухо","Me duele la pierna":"Болить нога","Me duele el brazo":"Болить рука","Me duele el pie":"Болить стопа"},"ru":{"Basta":"Хватит","Mío":"Моё","Ir":"Идти","Me duele la cabeza":"Болит голова","Me duele la barriga":"Болит живот","Me duelen los dientes":"Болят зубы","Me duele el oído":"Болит ухо","Me duele la pierna":"Болит нога","Me duele el brazo":"Болит рука","Me duele el pie":"Болит ступня"},"ne":{"Basta":"रोक्नुहोस्","Mío":"मेरो","Ir":"जाऊ","Me duele la cabeza":"मेरो टाउको दुखेको छ","Me duele la barriga":"मेरो पेट दुखेको छ","Me duelen los dientes":"मेरा दाँत दुखेका छन्","Me duele el oído":"मेरो कान दुखेको छ","Me duele la pierna":"मेरो खुट्टा दुखेको छ","Me duele el brazo":"मेरो पाखुरा दुखेको छ","Me duele el pie":"मेरो पैताला दुखेको छ"},"he":{"Basta":"די","Mío":"שלי","Ir":"ללכת","Me duele la cabeza":"כואב לי הראש","Me duele la barriga":"כואבת לי הבטן","Me duelen los dientes":"כואבות לי השיניים","Me duele el oído":"כואבת לי האוזן","Me duele la pierna":"כואבת לי הרגל","Me duele el brazo":"כואבת לי היד","Me duele el pie":"כואבת לי כף הרגל"},"ar":{"Basta":"كفى","Mío":"لي","Ir":"أذهب","Me duele la cabeza":"رأسي يؤلمني","Me duele la barriga":"بطني تؤلمني","Me duelen los dientes":"أسناني تؤلمني","Me duele el oído":"أذني تؤلمني","Me duele la pierna":"ساقي تؤلمني","Me duele el brazo":"ذراعي تؤلمني","Me duele el pie":"قدمي تؤلمني"},"zh-hans":{"Basta":"够了","Mío":"我的","Ir":"去","Me duele la cabeza":"我头疼","Me duele la barriga":"我肚子疼","Me duelen los dientes":"我牙疼","Me duele el oído":"我耳朵疼","Me duele el pie":"我脚疼","Me duele la pierna":"我腿疼","Me duele el brazo":"我胳膊疼"},"zh-hant":{"Basta":"夠了","Mío":"我的","Ir":"去","Me duele la cabeza":"頭痛","Me duele la barriga":"肚子痛","Me duelen los dientes":"牙齒痛","Me duele el oído":"耳朵痛","Me duele el pie":"腳痛","Me duele la pierna":"腿痛","Me duele el brazo":"手臂痛"},"ja":{"Basta":"やめて","Mío":"じぶんの","Ir":"いく","Me duele la cabeza":"あたまがいたい","Me duele la barriga":"おなかがいたい","Me duelen los dientes":"はがいたい","Me duele el oído":"みみがいたい","Me duele el pie":"あしのうらがいたい","Me duele la pierna":"あしがいたい","Me duele el brazo":"うでがいたい"},"ko":{"Basta":"그만요","Mío":"내 거예요","Ir":"가요","Me duele la cabeza":"머리가 아파요","Me duele la barriga":"배가 아파요","Me duelen los dientes":"이가 아파요","Me duele el oído":"귀가 아파요","Me duele el pie":"발이 아파요","Me duele la pierna":"다리가 아파요","Me duele el brazo":"팔이 아파요"}};
 
 /* ---- Dibuja un pictograma con emoji como imagen ---- */
-function emojiImg(emoji,bg){
+/* Separa un texto de emojis en emojis completos. Antes se partía por puntos de código ([...emoji]) y un emoji con
+   selector de variación (🍽️ = 🍽 + U+FE0F) se convertía en dos trozos: el 🍽 suelto se dibuja en "modo texto" y en
+   muchos dispositivos no se ve nada, así que la tarjeta quedaba en blanco (Tengo hambre, Dormir, YouTube Kids, Ir a la playa). */
+function emojiParts(s){
+  if(typeof Intl!=="undefined" && Intl.Segmenter) return [...new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(s)].map(x=>x.segment);
+  const out=[];
+  for(const ch of s){ const c=ch.codePointAt(0), last=out[out.length-1];
+    if(last && (c===0xFE0F || c===0x200D || (c>=0x1F3FB && c<=0x1F3FF) || last.endsWith("\u200D"))) out[out.length-1]+=ch; else out.push(ch); }
+  return out;
+}
+function emojiImg(emoji,bg,split){
   const c=document.createElement("canvas"); c.width=c.height=400; const x=c.getContext("2d");
   x.fillStyle=bg; x.fillRect(0,0,400,400);
   x.textAlign="center"; x.textBaseline="middle";
-  const g=[...emoji];
+  const g=split?split(emoji):emojiParts(emoji);
   if(g.length<=1){ x.font="220px serif"; x.fillText(emoji,200,210); }
   else { x.font="150px serif"; x.fillText(g[0],135,205); x.fillText(g[1],270,205); }
   return c.toDataURL("image/png");
@@ -1226,6 +1236,25 @@ async function load(){
     state.pics.forEach(p=>{ if(!p.nameCa && V17_NAMES.ca[p.name]) p.nameCa=V17_NAMES.ca[p.name];
                             if(!p.nameEn && V17_NAMES.en[p.name]) p.nameEn=V17_NAMES.en[p.name]; });
     state.settings.seedV17=true; await save();
+  }
+  if(!state.settings.seedV18){
+    // v47: vuelve a dibujar las tarjetas base cuyo emoji lleva selector de variación (🍽️, 🛏️, ▶️, 🏖️, 🌶️), que
+    // emojiImg partía mal y en muchos dispositivos salían en blanco. Solo se toca la tarjeta si sigue teniendo el
+    // dibujo original: la imagen es un PNG que coincide con el dibujo antiguo o es de un solo color. Fotos, pictogramas
+    // de ARASAAC y dibujos que la familia cambió no se tocan.
+    const lists=[SEED,ADD_V2,ADD_V3,ADD_V4,ADD_V5,ADD_V8,ADD_V9,EMO,NEEDS,CORE,ADD_V17,HEALTH_PACK], art={};
+    lists.forEach(l=>l.forEach(c=>{ if([...c[1]].length!==emojiParts(c[1]).length) art[c[0].toLowerCase()]=c; }));
+    const flat=src=>new Promise(res=>{ const im=new Image();
+      im.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=c.height=48; const x=c.getContext("2d"); x.drawImage(im,0,0,48,48);
+        const d=x.getImageData(0,0,48,48).data; for(let i=4;i<d.length;i+=4) if(Math.abs(d[i]-d[0])+Math.abs(d[i+1]-d[1])+Math.abs(d[i+2]-d[2])>24) return res(false);
+        res(true); }catch(e){ res(false); } };
+      im.onerror=()=>res(false); im.src=src; });
+    for(const p of state.pics){
+      const c=art[(p.name||"").toLowerCase()];
+      if(!c || p.arasaac || p.imgOrig || typeof p.img!=="string" || !p.img.startsWith("data:image/png")) continue;
+      if(p.img===emojiImg(c[1],c[2],e=>[...e]) || await flat(p.img)) p.img=emojiImg(c[1],c[2]);
+    }
+    state.settings.seedV18=true; await save();
   }
 }
 
