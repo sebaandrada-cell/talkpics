@@ -53,7 +53,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 ## ARASAAC en las tarjetas iniciales (v49, PR #64)
 
 - Instalaciones nuevas: pictogramas ARASAAC por defecto, empaquetados en `pictos/<id>.webp` (90 archivos, 400 px, unos 860 KB), precacheados por `sw.js` en su propia caché `tp-pictos-1`: funciona sin conexión.
-- Familias actuales sin cambio automático: Ajustes → "🖼️ Dibujos de las tarjetas iniciales" para pasar a ARASAAC o volver a emojis. Nunca toca fotos ni tarjetas renombradas o cambiadas por la familia.
+- Familias actuales sin cambio automático: Ajustes → "🖼️ Dibujos de las tarjetas de inicio" para pasar a ARASAAC o volver a emojis. Nunca toca fotos ni tarjetas renombradas o cambiadas por la familia.
 - `PICTO_IDS` (nombre en castellano → id) en `TalkPics.html`. La escala de dolor (4 tarjetas de salud) se queda con emoji.
 - Atribución: las tarjetas convertidas llevan `arasaac:true` (impresión y OBZ), más `pictos/LICENSE.txt`.
 - Detalle técnico completo en `docs/NOTAS-TECNICAS.md`. Sin probar en móvil real ni con lector de pantalla.
