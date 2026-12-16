@@ -428,6 +428,10 @@
   :lang(zh) .iconbtn span.lbl, :lang(ja) .iconbtn span.lbl, :lang(ko) .iconbtn span.lbl{white-space:nowrap;}
   html:lang(ko){word-break:keep-all;} /* el coreano se corta por palabras, no por sílabas */
   /* Modo editor en móvil: "modo editor" va debajo de "TalkPics" para que la cabecera quepa en 390 px (antes se salía en todos los idiomas) */
+  /* Cabecera del modo editor en móviles estrechos: si aun así no cabe, fitHeader() va quitando el texto
+     de los botones (＋ Foto → ＋, ✓ Listo → ✓) y, al final, achica el título. El nombre accesible no cambia (aria-label). */
+  header.fit1 #addBtn span.lbl, header.fit2 #doneBtn span.lbl{display:none;}
+  header.fit3 .title{font-size:17px; letter-spacing:0; min-width:0;} header.fit3 .title small{overflow-wrap:anywhere;}
   @media (max-width:440px){ body.care .title{flex-wrap:wrap; column-gap:8px; row-gap:0; line-height:1.15;} body.care .title small{flex-basis:100%;} body.care .iconbtn{flex-shrink:0; padding:0 10px; gap:4px;} body.care header{gap:6px; padding:10px 8px;} body.care .iconbtn span.lbl{font-size:15px;} body.care .title > span[aria-hidden]{display:none;} }
 </style>
 </head>
@@ -837,7 +841,7 @@
 const PRISTINE_HTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 /* ============ Almacenamiento local (IndexedDB, sin internet) ============ */
 /* Versión de la app: tiene que ser igual que VERSION en sw.js. Súbelos juntos en cada versión. */
-const APP_VER="talkpics-v47";
+const APP_VER="talkpics-v48";
 const verNum=v=>{ const m=/talkpics-v(\d+)/.exec(v||""); return m?+m[1]:0; };
 const DB_NAME="talkpics", STORE="kv";
 let db=null;
@@ -1566,8 +1570,16 @@ function applyLang(){
   // Botón de idioma segmentado
   document.querySelectorAll("#langGrid .segbtn").forEach(b=>b.classList.toggle("on", b.dataset.lang===L));
   renderQuick(); buildAccessSelects(); renderSkins(); if($("#kbScrim").classList.contains("show")) renderKb();
-  a11yNames(); updateVoiceWarn(); if(typeof renderUpd==="function") renderUpd();
+  a11yNames(); updateVoiceWarn(); if(typeof renderUpd==="function") renderUpd(); fitHeader();
 }
+/* La cabecera no debe abrir scroll horizontal (en 320-375 px desbordaba en casi todos los idiomas en modo editor).
+   Se prueba de menos a más recorte y se para en cuanto cabe. */
+function fitHeader(){
+  const h=document.querySelector("header"); if(!h) return;
+  h.classList.remove("fit1","fit2","fit3");
+  for(const c of ["fit1","fit2","fit3"]){ if(h.scrollWidth<=h.clientWidth+1) break; h.classList.add(c); }
+}
+window.addEventListener("resize",()=>requestAnimationFrame(fitHeader));
 /* Los lectores de pantalla leen los emojis del principio ("cámara, Tomar una foto").
    Para botones, títulos y etiquetas de interruptores se da un nombre sin el emoji.
    El texto visible no cambia y el nombre contiene las mismas palabras (WCAG 2.5.3). */
@@ -1597,6 +1609,7 @@ function applyBodyClasses(){
   $("#addBtn").classList.toggle("hidden",state.mode!=="care");
   $("#setBtn").classList.toggle("hidden",state.mode!=="care");
   $("#doneBtn").classList.toggle("hidden",state.mode!=="care");
+  fitHeader();
 }
 function renderCats(){
   const wrap=$("#cats"); wrap.innerHTML="";

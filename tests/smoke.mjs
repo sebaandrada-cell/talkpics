@@ -45,6 +45,14 @@ async function check(url, lang, test) {
   await ctx.close();
 }
 
+// A phone 320 px wide must not get a horizontal scrollbar (the editor header used to overflow in most languages).
+async function noSideScroll(page, what) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.waitForTimeout(150);
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (extra > 1) throw new Error(`${what} is ${extra}px wider than a 320px screen`);
+}
+
 for (const lang of LANGS) {
   await check(`TalkPics.html?lang=${lang}`, lang, async page => {
     await page.waitForFunction(() => document.querySelector("#grid")?.childElementCount > 0, null, { timeout: 10000 });
@@ -66,10 +74,13 @@ for (const lang of LANGS) {
       });
       if (blank.length) throw new Error(`blank card images: ${blank.join(", ")}`);
     }
+    await page.evaluate(() => { state.mode = "care"; applyBodyClasses(); });
+    await noSideScroll(page, "editor mode");
   });
   await check(`index.html?lang=${lang}`, lang, async page => {
     const shown = await page.evaluate(l => document.documentElement.lang === l, lang);
     if (!shown) throw new Error(`html lang is not ${lang}`);
+    await noSideScroll(page, "landing page");
   });
 }
 
