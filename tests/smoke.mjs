@@ -11,7 +11,7 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const LANGS = ["es","ca","en","fr","it","pt","de","lv","uk","ru","ne","he","ar","zh-hans","zh-hant","ja","ko","hi","bn","id","ur","tr","vi"];
 const TYPES = { ".html":"text/html; charset=utf-8", ".js":"text/javascript", ".mjs":"text/javascript",
   ".json":"application/json", ".webmanifest":"application/manifest+json", ".png":"image/png",
-  ".svg":"image/svg+xml", ".jpg":"image/jpeg", ".mp4":"video/mp4", ".pdf":"application/pdf" };
+  ".svg":"image/svg+xml", ".jpg":"image/jpeg", ".webp":"image/webp", ".mp4":"video/mp4", ".pdf":"application/pdf" };
 
 const server = http.createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^\/+/, "");
@@ -73,6 +73,9 @@ for (const lang of LANGS) {
         return out;
       });
       if (blank.length) throw new Error(`blank card images: ${blank.join(", ")}`);
+      // Since v49 a new install starts with the ARASAAC pictograms bundled in pictos/ (works offline).
+      const noPicto = await page.evaluate(() => state.pics.filter(p => pictoId(p.name) && !(p.basePicto && p.arasaac && p.img.startsWith("data:image/jpeg"))).map(p => p.name));
+      if (noPicto.length) throw new Error(`starter cards without their ARASAAC pictogram: ${noPicto.join(", ")}`);
     }
     await page.evaluate(() => { state.mode = "care"; applyBodyClasses(); });
     await noSideScroll(page, "editor mode");

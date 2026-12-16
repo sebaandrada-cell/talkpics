@@ -1,0 +1,10 @@
+Pictogramas / Pictograms
+
+Autor / Author: Sergio Palao
+Origen / Source: ARASAAC (https://arasaac.org)
+Licencia / License: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+Propiedad / Owner: Gobierno de Aragón (España)
+
+Los archivos <id>.webp son los pictogramas de ARASAAC con ese número, reducidos a 400 px
+sobre fondo blanco. Se usan como dibujo de las tarjetas que trae TalkPics la primera vez.
+The <id>.webp files are the ARASAAC pictograms with that number, resized to 400 px on white.

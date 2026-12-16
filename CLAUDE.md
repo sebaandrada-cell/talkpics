@@ -48,24 +48,21 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 - Publicada **v48** (PR #62, commit 65e0017): cabecera del editor sin scroll lateral a 320-375 px, titular turco, árabe «ذوي التوحّد». Revisión del 16 dic: smoke 46/46, axe 0 fallos, offline OK, ninguna petición a terceros.
 - 23 idiomas. Revisión nativa hecha en nepalí (AutismCare Nepal Society, con crédito en la app) y vietnamita parcial ("con" → "tôi", v46). Sin revisar: hi, bn, id, ur, tr y el resto de los añadidos después de es/ca/en.
 - Google Play: prueba cerrada, sin testers suficientes. El keystore está en su Mac y la contraseña en el llavero de Apple: nunca en el repo.
-- **En curso: pictogramas ARASAAC en las tarjetas iniciales** (ver abajo).
+- **v49 en PR #64 (borrador, sin fusionar)**: pictogramas ARASAAC en las tarjetas iniciales (ver abajo).
 
-## ARASAAC en las tarjetas iniciales (en curso)
+## ARASAAC en las tarjetas iniciales (v49, PR #64)
 
-Plan aprobado el 16 dic:
-- Instalaciones nuevas: pictogramas ARASAAC por defecto, **empaquetados en la app** (sin conexión).
-- Emojis como opción en Ajustes. Familias actuales sin cambio automático: botón para pasarse a ARASAAC y para volver.
-- 98 tarjetas (84 base + 14 del paquete de salud), 90 pictogramas distintos. La escala de dolor (4 tarjetas) se queda con emoji.
-- Él aprobó todos los pictogramas propuestos tal cual. Lista nombre→id: `propuesta_ids.json` en la carpeta de proyecto (te la pasa él; también vale la tabla de la propuesta).
-- Peso: 0,97 MB a 300 px o 1,96 MB a 500 px (PNG). Recomendado 300 px.
-- Atribución CC BY-NC-SA visible en Ajustes y en impresión/OBZ (ya existe `araCreditText()`).
-- Bloqueo anterior: el contenedor en la nube no llegaba a `static.arasaac.org`. Desde Claude Code en su Mac es probable que sí haya red: probar con `curl -sI https://static.arasaac.org/pictograms/2276/2276_300.png`.
+- Instalaciones nuevas: pictogramas ARASAAC por defecto, empaquetados en `pictos/<id>.webp` (90 archivos, 400 px, unos 860 KB), precacheados por `sw.js` en su propia caché `tp-pictos-1`: funciona sin conexión.
+- Familias actuales sin cambio automático: Ajustes → "🖼️ Dibujos de las tarjetas iniciales" para pasar a ARASAAC o volver a emojis. Nunca toca fotos ni tarjetas renombradas o cambiadas por la familia.
+- `PICTO_IDS` (nombre en castellano → id) en `TalkPics.html`. La escala de dolor (4 tarjetas de salud) se queda con emoji.
+- Atribución: las tarjetas convertidas llevan `arasaac:true` (impresión y OBZ), más `pictos/LICENSE.txt`.
+- Detalle técnico completo en `docs/NOTAS-TECNICAS.md`. Sin probar en móvil real ni con lector de pantalla.
 
-**Siguiente paso:** descargar los 90 PNG a 300 px (`https://static.arasaac.org/pictograms/{id}/{id}_300.png`), decidir formato de empaquetado (carpeta `pict/` cacheada por `sw.js` en caché propia, como `bg/`), migración que no toque instalaciones existentes, opción en Ajustes, textos en 23 idiomas, smoke, v49, PR.
+**Siguiente paso:** que él revise y fusione el PR #64; luego comprobar el despliegue de Pages.
 
 ## Pendientes (cada uno con su siguiente paso)
 
-1. **ARASAAC en tarjetas**: ver sección anterior.
+1. **ARASAAC en tarjetas**: PR #64 pendiente de que él lo fusione.
 2. **Probar en móvil/tablet real**: modo avión, botón "Buscar actualizaciones", TalkBack/VoiceOver. Siguiente: pedirle a él que lo pruebe con una lista corta de comprobaciones.
 3. **Google Play**: confirmar estado de la prueba cerrada y testers. Siguiente: preguntarle qué ve en Play Console.
 4. **Revisores nativos hi/bn/id/ur/tr/vi**: hojas enviadas el 7 dic. Siguiente: esperar; si alguien devuelve una hoja, aplicarla en un PR.
