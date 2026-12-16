@@ -45,12 +45,11 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 ## Estado a 16 dic 2026
 
-- Publicada **v48** (PR #62, commit 65e0017): cabecera del editor sin scroll lateral a 320-375 px, titular turco, árabe «ذوي التوحّد». Revisión del 16 dic: smoke 46/46, axe 0 fallos, offline OK, ninguna petición a terceros.
+- Publicada **v49** (PR #64, commit 0b5f867, 16 dic): pictogramas ARASAAC en las tarjetas iniciales (ver abajo). Antes, v48 (PR #62): cabecera del editor sin scroll lateral a 320-375 px, titular turco, árabe «ذوي التوحّد».
 - 23 idiomas. Revisión nativa hecha en nepalí (AutismCare Nepal Society, con crédito en la app) y vietnamita parcial ("con" → "tôi", v46). Sin revisar: hi, bn, id, ur, tr y el resto de los añadidos después de es/ca/en.
 - Google Play: prueba cerrada, sin testers suficientes. El keystore está en su Mac y la contraseña en el llavero de Apple: nunca en el repo.
-- **v49 en PR #64 (borrador, sin fusionar)**: pictogramas ARASAAC en las tarjetas iniciales (ver abajo).
 
-## ARASAAC en las tarjetas iniciales (v49, PR #64)
+## ARASAAC en las tarjetas iniciales (v49, publicada)
 
 - Instalaciones nuevas: pictogramas ARASAAC por defecto, empaquetados en `pictos/<id>.webp` (90 archivos, 400 px, unos 860 KB), precacheados por `sw.js` en su propia caché `tp-pictos-1`: funciona sin conexión.
 - Familias actuales sin cambio automático: Ajustes → "🖼️ Dibujos de las tarjetas de inicio" para pasar a ARASAAC o volver a emojis. Nunca toca fotos ni tarjetas renombradas o cambiadas por la familia.
@@ -58,11 +57,11 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 - Atribución: las tarjetas convertidas llevan `arasaac:true` (impresión y OBZ), más `pictos/LICENSE.txt`.
 - Detalle técnico completo en `docs/NOTAS-TECNICAS.md`. Sin probar en móvil real ni con lector de pantalla.
 
-**Siguiente paso:** que él revise y fusione el PR #64; luego comprobar el despliegue de Pages.
+**Siguiente paso:** probarlo en un móvil real (instalación nueva sin conexión y el botón de Ajustes en una instalación existente).
 
 ## Pendientes (cada uno con su siguiente paso)
 
-1. **ARASAAC en tarjetas**: PR #64 pendiente de que él lo fusione.
+1. **ARASAAC en tarjetas**: publicado en v49. Falta probarlo en móvil real (va junto con el punto 2).
 2. **Probar en móvil/tablet real**: modo avión, botón "Buscar actualizaciones", TalkBack/VoiceOver. Siguiente: pedirle a él que lo pruebe con una lista corta de comprobaciones.
 3. **Google Play**: confirmar estado de la prueba cerrada y testers. Siguiente: preguntarle qué ve en Play Console.
 4. **Revisores nativos hi/bn/id/ur/tr/vi**: hojas enviadas el 7 dic. Siguiente: esperar; si alguien devuelve una hoja, aplicarla en un PR.
