@@ -712,6 +712,12 @@
       <button class="bigbtn ghost" id="healthBtn" data-i18n="healthBtn">🩺 Añadir el paquete de salud</button>
       <div class="fieldhelp" data-i18n="healthHelp" style="margin:8px 0 0"></div>
     </div>
+    <div class="credits" id="pictoBox">
+      <div class="credits-h" data-i18n="picTitle">🖼️ Dibujos de las tarjetas de inicio</div>
+      <div class="fieldhelp" data-i18n="picHelp" style="margin:0 0 10px"></div>
+      <button class="bigbtn ghost" id="picAra" data-i18n="picToAra">Usar pictogramas de ARASAAC</button>
+      <button class="bigbtn ghost" id="picEmoji" data-i18n="picToEmoji">Volver a los emojis</button>
+    </div>
     <div class="credits" id="updBox">
       <div class="credits-h" data-i18n="updTitle">🔄 Actualizaciones</div>
       <p id="updVer" style="margin:0 0 10px"></p>
@@ -841,7 +847,7 @@
 const PRISTINE_HTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 /* ============ Almacenamiento local (IndexedDB, sin internet) ============ */
 /* Versión de la app: tiene que ser igual que VERSION en sw.js. Súbelos juntos en cada versión. */
-const APP_VER="talkpics-v48";
+const APP_VER="talkpics-v49";
 const verNum=v=>{ const m=/talkpics-v(\d+)/.exec(v||""); return m?+m[1]:0; };
 const DB_NAME="talkpics", STORE="kv";
 let db=null;
@@ -1145,6 +1151,7 @@ async function load(){
     state.pics=SEED.map((s,i)=>({id:uid(), name:s[0], img:emojiImg(s[1],s[2]), cat:s[3], tags:[], fav:i<3, uses:0, created:Date.now()+i, pos:i}));
     ILLUS.forEach((s,i)=>state.pics.push({id:uid(), name:s[0], img:sceneImg(s[1]), cat:s[2], tags:[], fav:!!s[3], uses:0, created:Date.now()+SEED.length+i, pos:SEED.length+i}));
     const cm0=state.pics.find(p=>p.name==="Comida"); if(cm0) cm0.img=sceneImg("plato");
+    state.settings.pictoStyle="arasaac"; state.settings.pictoTodo=true; // v49: instalación nueva = pictogramas de ARASAAC (se ponen al final de load)
     state.settings.seedV2=true; state.settings.seedV3=true; state.settings.seedV4=true; state.settings.seedV5=true; state.settings.seedV6=true; state.settings.seedV7=true; state.settings.seedV8=true; state.settings.seedV9=true; state.settings.seedV10=true; state.settings.seedV11=true; state.settings.seedV12=true;
     await save();
   }
@@ -1260,6 +1267,63 @@ async function load(){
     }
     state.settings.seedV18=true; await save();
   }
+  // v49: en una instalación nueva, las tarjetas de inicio pasan a pictogramas de ARASAAC (cuando ya están todas las migraciones).
+  // Si alguno no se pudo cargar, se vuelve a intentar al abrir la app otra vez.
+  if(state.settings.pictoTodo){ const r=await setPictoStyle("arasaac"); if(!r.fail) delete state.settings.pictoTodo; await save(); }
+}
+
+/* ============ Pictogramas de ARASAAC en las tarjetas de inicio (v49, 2026-12-16) ============
+   Las tarjetas que trae la app eran emojis, que cambian según la marca del móvil (y en algunos salían en blanco).
+   Desde v49 las instalaciones nuevas empiezan con pictogramas de ARASAAC, los que se usan en colegios y logopedia.
+   Van dentro de la app (carpeta pictos/, 400 px WebP, CC BY-NC-SA 4.0, Sergio Palao, Gobierno de Aragón) y el
+   service worker los guarda: funcionan sin internet. Elegidos uno a uno y aprobados por Sebastián el 2026-12-16.
+   Las familias que ya usaban la app NO cambian solas: en Ajustes tienen "Usar pictogramas de ARASAAC" y "Volver a los
+   emojis" (settings.pictoStyle: "arasaac"; sin la clave = emojis). Solo se tocan tarjetas de inicio que siguen con su
+   dibujo original; fotos, pictogramas elegidos por la familia y tarjetas renombradas no se tocan. Una tarjeta pasada a
+   ARASAAC lleva basePicto (el número); si la familia le cambia la imagen, basePicto se borra y ya no se revierte.
+   La escala de dolor del paquete de salud se queda con emoji: ARASAAC no tiene caras que se distingan por intensidad. */
+const PICTO_IDS={"Agua":2276,"Comida":4610,"Más":26913,"Menos":26915,"Fideo":2383,"Patata":2503,"Rabas":3002,"Tortilla":4967,"Pastas rellenas":39641,"Arroz con salsa de tomate":2259,"Tortilla de espinaca":4967,"Chocolate":2334,"Calamares a la romana":3002,"Patatas bravas":16827,"Patatas fritas":8653,"Patatas hervidas":39267,"Agua mineral":2248,"Pan baguette":2494,"Capeletti de verdura":39641,"Chorizo":2335,"Ravioles de verduras":39641,"Baño":2430,"Jugar":2439,"Dormir":2369,"Ayuda":4570,"iPad":28099,"YouTube Kids":38207,"Bañera":2272,"Lavarse los dientes":2326,"Limpiarse la cola":10170,"Salir":2806,"Ir a la playa":2826,"Ir al parque":2859,"Ir a la escuela":3082,"Sí":5584,"No":5526,"Mamá":2458,"Papá":31146,"Playa":4746,"Piscina":3142,"Parque de juegos":36145,"Feliz":31923,"Triste":31939,"Enojado":31884,"Cansado":31925,"Con miedo":31896,"Tranquilo":38932,"Nervioso":38930,"Tengo hambre":7272,"Aburrido":31744,"Tengo sed":7273,"Sorprendido":32170,"Tengo sueño":5590,"Quiero llorar":32298,"Me duele":2367,"Me gusta":38891,"Pis":3429,"Caca":3428,"Frío":35583,"Calor":6952,"Abrazo":4550,"Descansar":31937,"Medicina":8163,"Quiero":5441,"No quiero":6156,"Ya terminé":28429,"Otra vez":37163,"Espera":8109,"No sé":11696,"Por favor":38907,"Gracias":8128,"Hola":6009,"Adiós":5896,"Basta":7195,"Mío":12264,"Ir":31758,"Me duele la cabeza":28753,"Me duele la barriga":28765,"Me duelen los dientes":28757,"Me duele el oído":28777,"Me duele la pierna":28769,"Me duele el brazo":28773,"Me duele el pie":35809,"No me gusta":38890,"Tengo fiebre":5470,"Estoy mareado":31795,"Quiero vomitar":2777,"Me sangra":2803,"Tirita":8331,"Médico":2467,"Dentista":2733,"Hospital":3116,"Inyección":5601,"Me siento mejor":12293};
+const PICTO_SCENES={"comida":"plato","playa":"playa","piscina":"piscina","parque de juegos":"parque"};
+const PICTO_PUBLIC="https://sebaandrada-cell.github.io/talkpics/pictos/";
+function pictoId(name){ const k=(name||"").toLowerCase(); const e=Object.entries(PICTO_IDS).find(([n])=>n.toLowerCase()===k); return e?e[1]:0; }
+function baseArt(name){ // emoji o escena original de una tarjeta de inicio (por su nombre en castellano)
+  const k=(name||"").toLowerCase();
+  const c=[SEED,ADD_V2,ADD_V3,ADD_V4,ADD_V5,ADD_V8,ADD_V9,EMO,NEEDS,CORE,ADD_V17,HEALTH_PACK].flat().find(c=>c[0].toLowerCase()===k);
+  return {emoji:c?emojiImg(c[1],c[2]):null, scene:PICTO_SCENES[k]?sceneImg(PICTO_SCENES[k]):null};
+}
+const pictoCache={};
+function pictoImg(id){ // el pictograma como JPEG 400 px sobre blanco (igual que los del buscador); null si no se pudo
+  if(!pictoCache[id]) pictoCache[id]=(async()=>{
+    const urls=[]; if(/^https?:$/.test(location.protocol)) urls.push(new URL("pictos/"+id+".webp",location.href).href);
+    if(!urls.length || !urls[0].startsWith(PICTO_PUBLIC)) urls.push(PICTO_PUBLIC+id+".webp"); // copia exportada (archivo): desde la web
+    for(const u of urls){
+      const r=await new Promise(res=>{ const im=new Image(); im.crossOrigin="anonymous";
+        im.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=c.height=400; const x=c.getContext("2d");
+          x.fillStyle="#ffffff"; x.fillRect(0,0,400,400); x.drawImage(im,0,0,400,400); res(c.toDataURL("image/jpeg",0.85)); }catch(e){ res(null); } };
+        im.onerror=()=>res(null); im.src=u; });
+      if(r) return r;
+    }
+    delete pictoCache[id]; return null;
+  })();
+  return pictoCache[id];
+}
+// Pasa las tarjetas de inicio a ARASAAC ("arasaac") o a los emojis ("emoji"). Devuelve {n: cambiadas, fail: no se pudieron cargar}.
+async function setPictoStyle(style){
+  let n=0, fail=0;
+  for(const p of state.pics||[]){
+    if(style==="arasaac"){
+      const id=pictoId(p.name); if(!id || p.basePicto || p.arasaac || p.imgOrig || typeof p.img!=="string") continue;
+      const a=baseArt(p.name); if(p.img!==a.emoji && p.img!==a.scene && !isOrigArt(p)) continue; // la familia la cambió
+      const img=await pictoImg(id); if(!img){ fail++; continue; }
+      p.img=img; p.arasaac=true; p.basePicto=id; n++;
+    } else {
+      if(!p.basePicto) continue;
+      const a=baseArt(p.name), img=a.scene||a.emoji; if(!img) continue;
+      p.img=img; delete p.arasaac; delete p.basePicto; n++;
+    }
+  }
+  state.settings.pictoStyle=style;
+  return {n, fail};
 }
 
 /* ============ Voz (offline) ============ */
@@ -1556,6 +1620,9 @@ const LANG_PACKS={"hi":{"ui":{"modeChild":"बच्चे का मोड","mo
 Object.keys(LANG_PACKS).forEach(l=>{ const P=LANG_PACKS[l];
   I18N[l]=Object.assign(I18N[l]||{}, P.ui); BASE_NAMES[l]=Object.assign(BASE_NAMES[l]||{}, P.names);
   BASE_CATS[l]=Object.assign(BASE_CATS[l]||{}, P.cats); APP_TITLES[l]=P.title; MODEL_LINE[l]=P.model; });
+/* Pictogramas de ARASAAC en las tarjetas de inicio (v49): 23 idiomas, sin revisión nativa. */
+const PICTO_STR={"es":{"picTitle":"🖼️ Dibujos de las tarjetas de inicio","picHelp":"Las tarjetas que trae la app pueden usar pictogramas de ARASAAC (los de colegios y logopedas) o emojis. Solo cambian las que no has tocado: tus fotos y tus tarjetas no cambian.","picToAra":"Usar pictogramas de ARASAAC","picToEmoji":"Volver a los emojis","hPicDone":"Tarjetas cambiadas: {n}","hPicNone":"No hay tarjetas de inicio sin cambiar.","hPicFail":"Faltan pictogramas por cargar. Prueba otra vez con internet.","n49a":"Las tarjetas de inicio pueden usar pictogramas de ARASAAC, los mismos que en colegios y logopedia. Se cambia en Ajustes y se puede volver a los emojis."},"ca":{"picTitle":"🖼️ Dibuixos de les targetes d'inici","picHelp":"Les targetes que porta l'app poden fer servir pictogrames d'ARASAAC (els de les escoles i els logopedes) o emojis. Només canvien les que no has tocat: les teves fotos i targetes no canvien.","picToAra":"Fer servir pictogrames d'ARASAAC","picToEmoji":"Tornar als emojis","hPicDone":"Targetes canviades: {n}","hPicNone":"No hi ha targetes d'inici sense canviar.","hPicFail":"Falten pictogrames per carregar. Torna-ho a provar amb internet.","n49a":"Les targetes d'inici poden fer servir pictogrames d'ARASAAC, els mateixos que a l'escola i a logopèdia. Es canvia a Ajustos i es pot tornar als emojis."},"en":{"picTitle":"🖼️ Pictures on the starter cards","picHelp":"The cards that come with the app can use ARASAAC pictograms (the ones schools and speech therapists use) or emojis. Only cards you have not changed are switched: your photos and your own cards stay as they are.","picToAra":"Use ARASAAC pictograms","picToEmoji":"Go back to emojis","hPicDone":"Cards changed: {n}","hPicNone":"There are no unchanged starter cards.","hPicFail":"Some pictograms could not be loaded. Try again with internet.","n49a":"The starter cards can use ARASAAC pictograms, the same ones used in schools and speech therapy. Switch in Settings; you can go back to emojis."},"fr":{"picTitle":"🖼️ Images des cartes de départ","picHelp":"Les cartes fournies avec l'app peuvent utiliser les pictogrammes ARASAAC (ceux des écoles et des orthophonistes) ou des emojis. Seules les cartes que vous n'avez pas modifiées changent : vos photos et vos cartes restent telles quelles.","picToAra":"Utiliser les pictogrammes ARASAAC","picToEmoji":"Revenir aux emojis","hPicDone":"Cartes modifiées : {n}","hPicNone":"Aucune carte de départ non modifiée.","hPicFail":"Certains pictogrammes n'ont pas pu être chargés. Réessayez avec internet.","n49a":"Les cartes de départ peuvent utiliser les pictogrammes ARASAAC, les mêmes qu'à l'école et chez l'orthophoniste. À changer dans les Réglages ; retour aux emojis possible."},"it":{"picTitle":"🖼️ Immagini delle schede iniziali","picHelp":"Le schede incluse nell'app possono usare i pittogrammi ARASAAC (quelli di scuole e logopedisti) o le emoji. Cambiano solo quelle che non hai modificato: le tue foto e le tue schede restano uguali.","picToAra":"Usa i pittogrammi ARASAAC","picToEmoji":"Torna alle emoji","hPicDone":"Schede cambiate: {n}","hPicNone":"Non ci sono schede iniziali non modificate.","hPicFail":"Alcuni pittogrammi non sono stati caricati. Riprova con internet.","n49a":"Le schede iniziali possono usare i pittogrammi ARASAAC, gli stessi di scuola e logopedia. Si cambia nelle Impostazioni e si può tornare alle emoji."},"pt":{"picTitle":"🖼️ Imagens dos cartões iniciais","picHelp":"Os cartões que vêm com o app podem usar pictogramas do ARASAAC (os das escolas e fonoaudiólogos) ou emojis. Só mudam os que você não alterou: suas fotos e seus cartões ficam como estão.","picToAra":"Usar pictogramas do ARASAAC","picToEmoji":"Voltar aos emojis","hPicDone":"Cartões alterados: {n}","hPicNone":"Não há cartões iniciais sem alteração.","hPicFail":"Alguns pictogramas não carregaram. Tente de novo com internet.","n49a":"Os cartões iniciais podem usar pictogramas do ARASAAC, os mesmos da escola e da fonoaudiologia. Mude em Ajustes; dá para voltar aos emojis."},"de":{"picTitle":"🖼️ Bilder der Startkarten","picHelp":"Die Karten, die die App mitbringt, können ARASAAC-Piktogramme (wie in Schulen und Logopädie) oder Emojis zeigen. Geändert werden nur Karten, die du nicht bearbeitet hast: deine Fotos und eigenen Karten bleiben.","picToAra":"ARASAAC-Piktogramme verwenden","picToEmoji":"Zurück zu den Emojis","hPicDone":"Geänderte Karten: {n}","hPicNone":"Es gibt keine unveränderten Startkarten.","hPicFail":"Einige Piktogramme konnten nicht geladen werden. Versuche es mit Internet erneut.","n49a":"Die Startkarten können ARASAAC-Piktogramme zeigen, wie in Schule und Logopädie. Umstellen in den Einstellungen; zurück zu Emojis ist möglich."},"lv":{"picTitle":"🖼️ Sākuma kartīšu attēli","picHelp":"Lietotnes kartītēs var izmantot ARASAAC piktogrammas (tās, ko lieto skolās un logopēdi) vai emocijzīmes. Mainās tikai kartītes, kuras neesat mainījis: jūsu foto un kartītes paliek.","picToAra":"Izmantot ARASAAC piktogrammas","picToEmoji":"Atgriezties pie emocijzīmēm","hPicDone":"Mainītas kartītes: {n}","hPicNone":"Nav nemainītu sākuma kartīšu.","hPicFail":"Dažas piktogrammas neielādējās. Mēģiniet vēlreiz ar internetu.","n49a":"Sākuma kartītēs var izmantot ARASAAC piktogrammas, tās pašas, ko skolās un logopēdijā. Maina Iestatījumos; var atgriezties pie emocijzīmēm."},"uk":{"picTitle":"🖼️ Зображення стартових карток","picHelp":"Картки, що йдуть із застосунком, можуть мати піктограми ARASAAC (як у школах і в логопедів) або емодзі. Змінюються лише картки, яких ви не змінювали: ваші фото й картки лишаються.","picToAra":"Використовувати піктограми ARASAAC","picToEmoji":"Повернутися до емодзі","hPicDone":"Змінено карток: {n}","hPicNone":"Немає незмінених стартових карток.","hPicFail":"Деякі піктограми не завантажилися. Спробуйте ще раз з інтернетом.","n49a":"Стартові картки можуть мати піктограми ARASAAC, як у школі та в логопеда. Змінюється в Налаштуваннях; можна повернутися до емодзі."},"ru":{"picTitle":"🖼️ Изображения стартовых карточек","picHelp":"Карточки, которые идут с приложением, могут показывать пиктограммы ARASAAC (как в школах и у логопедов) или эмодзи. Меняются только карточки, которые вы не меняли: ваши фото и карточки остаются.","picToAra":"Использовать пиктограммы ARASAAC","picToEmoji":"Вернуться к эмодзи","hPicDone":"Изменено карточек: {n}","hPicNone":"Нет неизменённых стартовых карточек.","hPicFail":"Некоторые пиктограммы не загрузились. Попробуйте снова с интернетом.","n49a":"Стартовые карточки могут показывать пиктограммы ARASAAC, как в школе и у логопеда. Меняется в Настройках; можно вернуться к эмодзи."},"ne":{"picTitle":"🖼️ सुरुका कार्डका चित्र","picHelp":"एपसँग आउने कार्डमा ARASAAC का चित्र सङ्केत (विद्यालय र स्पिच थेरापिस्टले प्रयोग गर्ने) वा इमोजी राख्न सकिन्छ। तपाईंले नछोएका कार्ड मात्र बदलिन्छन्: तपाईंका फोटो र कार्ड जस्ताको तस्तै रहन्छन्।","picToAra":"ARASAAC का चित्र सङ्केत प्रयोग गर्नुहोस्","picToEmoji":"इमोजीमा फर्कनुहोस्","hPicDone":"बदलिएका कार्ड: {n}","hPicNone":"नबदलिएका सुरुका कार्ड छैनन्।","hPicFail":"केही चित्र सङ्केत लोड भएनन्। इन्टरनेटसहित फेरि प्रयास गर्नुहोस्।","n49a":"सुरुका कार्डमा ARASAAC का चित्र सङ्केत राख्न सकिन्छ, विद्यालय र स्पिच थेरापीमा प्रयोग हुने उही। सेटिङमा बदल्नुहोस्; इमोजीमा फर्कन सकिन्छ।"},"he":{"picTitle":"🖼️ תמונות של כרטיסי ההתחלה","picHelp":"הכרטיסים שמגיעים עם האפליקציה יכולים להציג סמלים של ARASAAC (כמו בבתי ספר ואצל קלינאיות תקשורת) או אימוג'י. רק כרטיסים שלא שונו מתחלפים: התמונות והכרטיסים שלכם נשארים.","picToAra":"להשתמש בסמלים של ARASAAC","picToEmoji":"לחזור לאימוג'י","hPicDone":"כרטיסים שהוחלפו: {n}","hPicNone":"אין כרטיסי התחלה שלא שונו.","hPicFail":"חלק מהסמלים לא נטענו. אפשר לנסות שוב עם אינטרנט.","n49a":"כרטיסי ההתחלה יכולים להציג סמלים של ARASAAC, כמו בבית הספר ובקלינאות תקשורת. אפשר להחליף בהגדרות ולחזור לאימוג'י."},"ar":{"picTitle":"🖼️ صور بطاقات البداية","picHelp":"يمكن لبطاقات التطبيق أن تعرض رموز ARASAAC (المستخدمة في المدارس وعند أخصائيي النطق) أو الرموز التعبيرية. تتغيّر فقط البطاقات التي لم تعدّلها: تبقى صورك وبطاقاتك كما هي.","picToAra":"استخدم رموز ARASAAC","picToEmoji":"العودة إلى الرموز التعبيرية","hPicDone":"البطاقات التي تغيّرت: {n}","hPicNone":"لا توجد بطاقات بداية غير معدّلة.","hPicFail":"تعذّر تحميل بعض الرموز. حاول مجددًا مع الإنترنت.","n49a":"يمكن لبطاقات البداية أن تعرض رموز ARASAAC، نفسها المستخدمة في المدارس وعلاج النطق. غيّرها من الإعدادات ويمكنك العودة إلى الرموز التعبيرية."},"zh-hans":{"picTitle":"🖼️ 初始卡片的图片","picHelp":"应用自带的卡片可以使用 ARASAAC 图标（学校和言语治疗师常用）或表情符号。只更换你没改过的卡片：你的照片和卡片保持不变。","picToAra":"使用 ARASAAC 图标","picToEmoji":"改回表情符号","hPicDone":"已更换的卡片：{n}","hPicNone":"没有未修改的初始卡片。","hPicFail":"有些图标没有加载。请连网后再试。","n49a":"初始卡片可以使用 ARASAAC 图标，和学校、言语治疗用的一样。在设置中切换，也可以改回表情符号。"},"zh-hant":{"picTitle":"🖼️ 初始卡片的圖片","picHelp":"App 內建的卡片可以使用 ARASAAC 圖示（學校和語言治療師常用）或表情符號。只會更換你沒改過的卡片：你的照片和卡片不變。","picToAra":"使用 ARASAAC 圖示","picToEmoji":"改回表情符號","hPicDone":"已更換的卡片：{n}","hPicNone":"沒有未修改的初始卡片。","hPicFail":"有些圖示沒有載入。請連網後再試。","n49a":"初始卡片可以使用 ARASAAC 圖示，和學校、語言治療用的一樣。在設定中切換，也可以改回表情符號。"},"ja":{"picTitle":"🖼️ さいしょのカードの絵","picHelp":"アプリについているカードは、ARASAAC のピクトグラム（学校や言語聴覚士が使うもの）か絵文字を使えます。変更していないカードだけが切り替わります。写真や自分のカードはそのままです。","picToAra":"ARASAAC のピクトグラムを使う","picToEmoji":"絵文字に戻す","hPicDone":"切り替えたカード：{n}","hPicNone":"変更していないさいしょのカードはありません。","hPicFail":"読み込めなかったピクトグラムがあります。インターネットにつないでもう一度お試しください。","n49a":"さいしょのカードで ARASAAC のピクトグラムが使えるようになりました。学校や言語療法と同じ絵です。設定で切り替えられ、絵文字に戻すこともできます。"},"ko":{"picTitle":"🖼️ 처음 카드의 그림","picHelp":"앱에 들어 있는 카드는 ARASAAC 픽토그램(학교와 언어치료사가 쓰는 것)이나 이모지를 쓸 수 있어요. 바꾸지 않은 카드만 바뀌어요. 사진과 직접 만든 카드는 그대로예요.","picToAra":"ARASAAC 픽토그램 쓰기","picToEmoji":"이모지로 돌아가기","hPicDone":"바뀐 카드: {n}","hPicNone":"바뀌지 않은 처음 카드가 없어요.","hPicFail":"일부 픽토그램을 불러오지 못했어요. 인터넷에 연결해서 다시 해 보세요.","n49a":"처음 카드에 ARASAAC 픽토그램을 쓸 수 있어요. 학교와 언어치료에서 쓰는 그림과 같아요. 설정에서 바꿀 수 있고 이모지로 돌아갈 수도 있어요."},"hi":{"picTitle":"🖼️ शुरुआती कार्डों के चित्र","picHelp":"ऐप के साथ आने वाले कार्ड ARASAAC चित्र-संकेत (जो स्कूल और स्पीच थेरेपिस्ट इस्तेमाल करते हैं) या इमोजी दिखा सकते हैं। सिर्फ़ वे कार्ड बदलते हैं जिन्हें आपने नहीं बदला: आपकी फ़ोटो और कार्ड वैसे ही रहते हैं।","picToAra":"ARASAAC चित्र-संकेत इस्तेमाल करें","picToEmoji":"इमोजी पर वापस जाएँ","hPicDone":"बदले गए कार्ड: {n}","hPicNone":"कोई बिना बदला शुरुआती कार्ड नहीं है।","hPicFail":"कुछ चित्र-संकेत लोड नहीं हुए। इंटरनेट के साथ फिर कोशिश करें।","n49a":"शुरुआती कार्ड अब ARASAAC चित्र-संकेत दिखा सकते हैं, वही जो स्कूल और स्पीच थेरेपी में होते हैं। सेटिंग्स में बदलें; इमोजी पर वापस जा सकते हैं।"},"bn":{"picTitle":"🖼️ শুরুর কার্ডের ছবি","picHelp":"অ্যাপের সঙ্গে আসা কার্ডে ARASAAC পিক্টোগ্রাম (স্কুল ও স্পিচ থেরাপিস্টরা যা ব্যবহার করেন) বা ইমোজি থাকতে পারে। শুধু যে কার্ড আপনি বদলাননি সেগুলোই বদলায়: আপনার ছবি ও কার্ড যেমন আছে থাকে।","picToAra":"ARASAAC পিক্টোগ্রাম ব্যবহার করুন","picToEmoji":"ইমোজিতে ফিরে যান","hPicDone":"বদলানো কার্ড: {n}","hPicNone":"না-বদলানো শুরুর কার্ড নেই।","hPicFail":"কিছু পিক্টোগ্রাম লোড হয়নি। ইন্টারনেটসহ আবার চেষ্টা করুন।","n49a":"শুরুর কার্ডে এখন ARASAAC পিক্টোগ্রাম রাখা যায়, স্কুল ও স্পিচ থেরাপিতে যেগুলো ব্যবহার হয়। সেটিংসে বদলান; ইমোজিতে ফেরা যায়।"},"id":{"picTitle":"🖼️ Gambar kartu awal","picHelp":"Kartu bawaan aplikasi bisa memakai piktogram ARASAAC (yang dipakai sekolah dan terapis wicara) atau emoji. Hanya kartu yang belum Anda ubah yang diganti: foto dan kartu Anda tetap sama.","picToAra":"Pakai piktogram ARASAAC","picToEmoji":"Kembali ke emoji","hPicDone":"Kartu yang diganti: {n}","hPicNone":"Tidak ada kartu awal yang belum diubah.","hPicFail":"Beberapa piktogram gagal dimuat. Coba lagi dengan internet.","n49a":"Kartu awal kini bisa memakai piktogram ARASAAC, sama seperti di sekolah dan terapi wicara. Ganti di Pengaturan; bisa kembali ke emoji."},"ur":{"picTitle":"🖼️ شروع کے کارڈوں کی تصویریں","picHelp":"ایپ کے ساتھ آنے والے کارڈ ARASAAC تصویری علامات (جو اسکول اور اسپیچ تھراپسٹ استعمال کرتے ہیں) یا ایموجی دکھا سکتے ہیں۔ صرف وہ کارڈ بدلتے ہیں جو آپ نے نہیں بدلے: آپ کی تصویریں اور کارڈ ویسے ہی رہتے ہیں۔","picToAra":"ARASAAC تصویری علامات استعمال کریں","picToEmoji":"ایموجی پر واپس جائیں","hPicDone":"بدلے گئے کارڈ: {n}","hPicNone":"کوئی غیر تبدیل شدہ شروع کا کارڈ نہیں۔","hPicFail":"کچھ تصویری علامات لوڈ نہیں ہوئیں۔ انٹرنیٹ کے ساتھ دوبارہ کوشش کریں۔","n49a":"شروع کے کارڈ اب ARASAAC تصویری علامات دکھا سکتے ہیں، وہی جو اسکول اور اسپیچ تھراپی میں ہوتی ہیں۔ ترتیبات میں بدلیں؛ ایموجی پر واپس جا سکتے ہیں۔"},"tr":{"picTitle":"🖼️ Başlangıç kartlarının resimleri","picHelp":"Uygulamayla gelen kartlar ARASAAC piktogramlarını (okulların ve dil terapistlerinin kullandığı) ya da emojileri gösterebilir. Yalnızca değiştirmediğiniz kartlar değişir: fotoğraflarınız ve kartlarınız olduğu gibi kalır.","picToAra":"ARASAAC piktogramlarını kullan","picToEmoji":"Emojilere dön","hPicDone":"Değişen kartlar: {n}","hPicNone":"Değiştirilmemiş başlangıç kartı yok.","hPicFail":"Bazı piktogramlar yüklenemedi. İnternetle yeniden deneyin.","n49a":"Başlangıç kartları artık ARASAAC piktogramlarını gösterebilir; okulda ve dil terapisinde kullanılanların aynısı. Ayarlar'dan değiştirin; emojilere dönebilirsiniz."},"vi":{"picTitle":"🖼️ Hình của thẻ ban đầu","picHelp":"Các thẻ có sẵn trong ứng dụng có thể dùng ký hiệu hình ARASAAC (loại trường học và nhà trị liệu ngôn ngữ dùng) hoặc emoji. Chỉ những thẻ bạn chưa sửa mới đổi: ảnh và thẻ của bạn giữ nguyên.","picToAra":"Dùng ký hiệu hình ARASAAC","picToEmoji":"Quay lại emoji","hPicDone":"Số thẻ đã đổi: {n}","hPicNone":"Không có thẻ ban đầu nào chưa sửa.","hPicFail":"Một số ký hiệu hình chưa tải được. Hãy thử lại khi có internet.","n49a":"Thẻ ban đầu giờ có thể dùng ký hiệu hình ARASAAC, giống ở trường và khi trị liệu ngôn ngữ. Đổi trong Cài đặt; có thể quay lại emoji."}};
+Object.keys(PICTO_STR).forEach(l=>{ I18N[l]=Object.assign(I18N[l]||{}, PICTO_STR[l]); });
 function applyLang(){
   const L=lang();
   document.documentElement.lang=L;
@@ -2013,7 +2080,7 @@ $("#savePic").onclick=async()=>{
   const arasaac=!!(pending&&pending.arasaac);
   if(pending&&pending.editingId){
     const p=state.pics.find(x=>x.id===pending.editingId);
-    Object.assign(p,{name,nameCa,nameEn,cat,tags,fav:editFav,audio,arasaac}); if(pending.img)p.img=pending.img; setLocName(p);
+    Object.assign(p,{name,nameCa,nameEn,cat,tags,fav:editFav,audio,arasaac}); if(pending.img){ if(pending.img!==p.img) delete p.basePicto; p.img=pending.img; } setLocName(p);
   } else {
     const np={id:uid(),name,nameCa,nameEn,img:pending.img,cat,tags,fav:editFav,audio,arasaac,uses:0,created:Date.now(),pos:state.pics.length};
     setLocName(np); state.pics.push(np);
@@ -2878,7 +2945,7 @@ window.addEventListener("load",()=>setTimeout(autoCheck,8000));
    (claves de texto en NEWS_STR). Se abre sola UNA vez, al entrar en modo editor después de actualizar (nunca en
    modo niño), con lo nuevo desde settings.newsSeen; "Ver las novedades" en Ajustes las muestra todas.
    Al añadir una versión: entrada aquí + textos en los 17 idiomas. Viaja dentro de la app: funciona sin internet. */
-const NEWS=[{v:41, k:["n41a","n41b"]},{v:40, k:["n40a","n40b","n40c"]},{v:39, k:["n39a"]},{v:38, k:["n38a","n38b"]}];
+const NEWS=[{v:49, k:["n49a"]},{v:41, k:["n41a","n41b"]},{v:40, k:["n40a","n40b","n40c"]},{v:39, k:["n39a"]},{v:38, k:["n38a","n38b"]}];
 function renderNews(all){
   const seen=+state.settings.newsSeen||0, L=lang(), box=updQ("#newsList"); box.innerHTML="";
   NEWS.filter(n=>all||n.v>seen).forEach(n=>{
@@ -2899,13 +2966,30 @@ updQ("#newsBtn").onclick=()=>{ updQ("#setScrim").classList.remove("show"); openN
 async function addHealthPack(){
   if(!state.cats.some(c=>c.id==="salud")) state.cats.push({id:"salud", name:"Salud", nameCa:HEALTH_CAT.ca, nameEn:HEALTH_CAT.en, dot:"🩺"});
   let maxPos=state.pics.reduce((m,p)=>Math.max(m,(typeof p.pos==="number"?p.pos:0)),0), n=0;
-  HEALTH_PACK.forEach((c,i)=>{ if(state.pics.some(p=>p.name.toLowerCase()===c[0].toLowerCase())) return;
-    state.pics.push({id:uid(), name:c[0], nameCa:HEALTH_NAMES.ca[c[0]], nameEn:HEALTH_NAMES.en[c[0]], img:emojiImg(c[1],c[2]), cat:"salud", tags:[], fav:false, uses:0, created:Date.now()+i, pos:++maxPos}); n++; });
+  const ara=state.settings.pictoStyle==="arasaac"; // v49: con pictogramas de ARASAAC elegidos, el paquete también los usa
+  for(const [i,c] of HEALTH_PACK.entries()){ if(state.pics.some(p=>p.name.toLowerCase()===c[0].toLowerCase())) continue;
+    const np={id:uid(), name:c[0], nameCa:HEALTH_NAMES.ca[c[0]], nameEn:HEALTH_NAMES.en[c[0]], img:emojiImg(c[1],c[2]), cat:"salud", tags:[], fav:false, uses:0, created:Date.now()+i, pos:++maxPos};
+    const id=ara?pictoId(c[0]):0, img=id?await pictoImg(id):null; if(img){ np.img=img; np.arasaac=true; np.basePicto=id; }
+    state.pics.push(np); n++; }
   updQ("#setScrim").classList.remove("show"); state.curCat="salud"; // se ve en seguida lo añadido
   await save(); renderCats(); renderBoard();
   showHint(n ? t("hHealthAdded").split("{n}").join(locNum(n,lang())) : t("hHealthHad"));
 }
 updQ("#healthBtn").onclick=addHealthPack;
+
+/* ---- Dibujos de las tarjetas de inicio: ARASAAC o emojis (v49) ---- */
+function renderPictoBox(){ const ara=!!(state.settings && state.settings.pictoStyle==="arasaac");
+  updQ("#picAra").classList.toggle("hidden",ara); updQ("#picEmoji").classList.toggle("hidden",!ara); }
+async function pictoBtn(style){
+  const b=updQ(style==="arasaac"?"#picAra":"#picEmoji"); if(b.disabled) return; b.disabled=true;
+  try{ const r=await setPictoStyle(style); await save(); renderBoard(); renderPictoBox();
+    showHint(r.fail ? t("hPicFail") : r.n ? t("hPicDone").split("{n}").join(locNum(r.n,lang())) : t("hPicNone"));
+  } finally { b.disabled=false; }
+}
+updQ("#picAra").onclick=()=>pictoBtn("arasaac");
+updQ("#picEmoji").onclick=()=>pictoBtn("emoji");
+updQ("#setBtn") && updQ("#setBtn").addEventListener("click",renderPictoBox);
+renderPictoBox();
 
 /* ============ Copia de antes de actualizar y fecha de las copias exportadas (2026-11-27) ============ */
 function fmtDate(ts){ const L=lang(), bcp=(LANG_BY[L]||LANG_BY.en).bcp;
