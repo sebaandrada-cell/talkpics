@@ -45,8 +45,8 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 ## Estado a 16 dic 2026
 
-- Publicada **v49** (PR #64, commit 0b5f867, 16 dic): pictogramas ARASAAC en las tarjetas iniciales (ver abajo). Antes, v48 (PR #62): cabecera del editor sin scroll lateral a 320-375 px, titular turco, árabe «ذوي التوحّد».
-- 23 idiomas. Revisión nativa hecha en nepalí (AutismCare Nepal Society, con crédito en la app) y vietnamita parcial ("con" → "tôi", v46). Sin revisar: hi, bn, id, ur, tr y el resto de los añadidos después de es/ca/en.
+- Publicada **v50** (PR #66, 16 dic): revisión con DeepSeek de zh-hans, zh-hant, ja y ko (tratamiento coherente, sin «他»/«あなた», un solo término para pictograma, palabras de Taiwán). Antes, v49 (PR #64): pictogramas ARASAAC en las tarjetas iniciales (ver abajo). Antes, v48 (PR #62): cabecera del editor sin scroll lateral a 320-375 px, titular turco, árabe «ذوي التوحّد».
+- 23 idiomas. Revisión nativa hecha en nepalí (AutismCare Nepal Society, con crédito en la app) y vietnamita parcial ("con" → "tôi", v46). zh-hans, zh-hant, ja y ko revisados por IA (DeepSeek, v50), no por nativos. Al revisar con IA: comparar cada propuesta con el texto actual (DeepSeek quita los U+FE0F de los emojis y a veces se come frases) y no aceptar cambios en fldName/fldNameLoc/phName ni en el dos puntos de las etiquetas aria. Sin revisar: hi, bn, id, ur, tr y el resto de los añadidos después de es/ca/en.
 - Google Play: prueba cerrada, sin testers suficientes. El keystore está en su Mac y la contraseña en el llavero de Apple: nunca en el repo.
 
 ## ARASAAC en las tarjetas iniciales (v49, publicada)
