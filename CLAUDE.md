@@ -76,7 +76,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 | Entidad | Estado |
 |---|---|
 | Ceapat-Imserso | La recomienda y mandó carta de apoyo. La carta NO se cita en la web, solo en candidaturas |
-| AutismCare Nepal Society | Revisó el nepalí; crédito en la app. Pendientes 3 preguntas y carta |
+| AutismCare Nepal Society | Revisó el nepalí; crédito en la app. Respondió el 17 dic: confirma los textos del nombre y de la búsqueda ARASAAC, pide «वर्ग» en vez de «श्रेणी» (v51) y manda carta de apoyo para WSIS y Zero Project |
 | Vietnam Autism Network | Pidió "tôi" (hecho, v46). Revisará la hoja vi |
 | Beit Issie Shapiro (Israel) | Revisión de he/ar pendiente; carta pedida |
 | Asociación Letona de Autismo | Las familias la usan sin quejas; carta pedida |
