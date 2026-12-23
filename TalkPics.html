@@ -849,7 +849,7 @@
 const PRISTINE_HTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 /* ============ Almacenamiento local (IndexedDB, sin internet) ============ */
 /* Versión de la app: tiene que ser igual que VERSION en sw.js. Súbelos juntos en cada versión. */
-const APP_VER="talkpics-v52";
+const APP_VER="talkpics-v53";
 const verNum=v=>{ const m=/talkpics-v(\d+)/.exec(v||""); return m?+m[1]:0; };
 const DB_NAME="talkpics", STORE="kv";
 let db=null;
@@ -869,7 +869,9 @@ function dbDel(k){return new Promise((res)=>{ try{ const tx=db.transaction(STORE
 /* ============ Estado ============ */
 let state={pics:[], cats:[], settings:{}, curCat:null, mode:"child", strip:[]};
 let dirty=false; // hay fotos/cambios sin exportar a un archivo
-function markDirty(){ dirty=true; updateShareBadge(); }
+// Se guarda en el dispositivo (clave "dirty"): el aviso sigue ahí al cerrar y volver a abrir, hasta que se haga una copia.
+function markDirty(){ dirty=true; updateShareBadge(); dbPut("dirty",true); }
+function clearDirty(){ dirty=false; updateShareBadge(); dbPut("dirty",false); }
 function updateShareBadge(){
   const b=document.getElementById("shareBar"); if(!b) return;
   const l=b.querySelector(".lbl");
@@ -1106,6 +1108,7 @@ function fillEnNames(){
 }
 async function load(){
   state.pics=await dbGet("pics"); state.cats=await dbGet("cats"); state.settings=await dbGet("settings");
+  dirty=!!(await dbGet("dirty"));
   /* Copia antes de actualizar (2026-11-27): la primera vez que abre una versión nueva, y ANTES de cualquier
      migración, guarda en este dispositivo una copia de lo que había (clave "preUpdate"; la fecha y las versiones
      van aparte en "preUpdateMeta", para no leer las fotos solo para mostrarlas). Solo hay una: cada versión
@@ -1628,12 +1631,16 @@ Object.keys(PICTO_STR).forEach(l=>{ I18N[l]=Object.assign(I18N[l]||{}, PICTO_STR
 /* Frase de corrido y voz más rápida (v52, a petición de Vietnam Autism Network): 23 idiomas, sin revisión nativa. */
 const SMOOTH_STR={"es":{"stSmooth":"🔗 Leer la frase de corrido","smoothHelp":"La frase suena seguida y más natural, no palabra por palabra. Las tarjetas con grabación de la familia se siguen oyendo con su grabación.","n52a":"La voz puede ir más rápida. Y las frases de varios pictogramas se pueden leer de corrido, más naturales: se activa en Ajustes, debajo del largo de la frase."},"ca":{"stSmooth":"🔗 Llegir la frase seguida","smoothHelp":"La frase sona seguida i més natural, no paraula per paraula. Les targetes amb gravació de la família continuen sonant amb la seva gravació.","n52a":"La veu pot anar més ràpida. I les frases de diversos pictogrames es poden llegir seguides, més naturals: s'activa a Ajustos, sota la llargada de la frase."},"en":{"stSmooth":"🔗 Read the sentence in one go","smoothHelp":"The sentence sounds joined-up and more natural, not word by word. Cards with a family recording still play that recording.","n52a":"The voice can go faster. Sentences with several pictograms can also be read in one go, more naturally: turn it on in Settings, below the sentence length."},"fr":{"stSmooth":"🔗 Lire la phrase d'un trait","smoothHelp":"La phrase s'enchaîne et sonne plus naturelle, pas mot par mot. Les cartes avec un enregistrement de la famille gardent cet enregistrement.","n52a":"La voix peut aller plus vite. Les phrases de plusieurs pictogrammes peuvent aussi être lues d'un trait, plus naturellement : à activer dans les Réglages, sous la longueur de la phrase."},"it":{"stSmooth":"🔗 Leggere la frase di seguito","smoothHelp":"La frase suona continua e più naturale, non parola per parola. Le schede con una registrazione della famiglia usano sempre quella registrazione.","n52a":"La voce può andare più veloce. Le frasi con più pittogrammi si possono anche leggere di seguito, in modo più naturale: si attiva nelle Impostazioni, sotto la lunghezza della frase."},"pt":{"stSmooth":"🔗 Ler a frase sem pausas","smoothHelp":"A frase soa contínua e mais natural, não palavra por palavra. Os cartões com gravação da família continuam tocando essa gravação.","n52a":"A voz pode ir mais rápido. As frases com vários pictogramas também podem ser lidas sem pausas, de forma mais natural: ative em Ajustes, abaixo do tamanho da frase."},"de":{"stSmooth":"🔗 Satz am Stück vorlesen","smoothHelp":"Der Satz klingt zusammenhängend und natürlicher, nicht Wort für Wort. Karten mit einer Aufnahme der Familie spielen weiter diese Aufnahme.","n52a":"Die Stimme kann schneller sprechen. Sätze aus mehreren Piktogrammen lassen sich außerdem am Stück und natürlicher vorlesen: einschalten in den Einstellungen, unter der Satzlänge."},"lv":{"stSmooth":"🔗 Lasīt teikumu vienā vilcienā","smoothHelp":"Teikums skan vienoti un dabiskāk, nevis vārds pa vārdam. Kartītēm ar ģimenes ierakstu joprojām skan šis ieraksts.","n52a":"Balss var runāt ātrāk. Teikumus ar vairākām piktogrammām var arī nolasīt vienā vilcienā, dabiskāk: ieslēdz Iestatījumos, zem teikuma garuma."},"uk":{"stSmooth":"🔗 Читати речення злитно","smoothHelp":"Речення звучить злитно й природніше, а не слово за словом. Картки із записом родини, як і раніше, відтворюють цей запис.","n52a":"Голос може говорити швидше. А речення з кількох піктограм можна читати злитно, природніше: вмикається в Налаштуваннях, під довжиною речення."},"ru":{"stSmooth":"🔗 Читать фразу слитно","smoothHelp":"Фраза звучит слитно и естественнее, а не по одному слову. Карточки с записью семьи по-прежнему воспроизводят эту запись.","n52a":"Голос может говорить быстрее. А фразы из нескольких пиктограмм можно читать слитно, естественнее: включается в Настройках, под длиной фразы."},"ne":{"stSmooth":"🔗 वाक्य एकै सासमा पढ्ने","smoothHelp":"वाक्य शब्द-शब्द नभई जोडिएर र अझ स्वाभाविक सुनिन्छ। परिवारको रेकर्डिङ भएका कार्डमा त्यही रेकर्डिङ बज्छ।","n52a":"आवाज अब छिटो बोल्न सक्छ। धेरै चित्र सङ्केत भएका वाक्य एकै सासमा, अझ स्वाभाविक रूपमा पढ्न पनि सकिन्छ: सेटिङमा, वाक्यको लम्बाइमुनि सक्रिय गर्नुहोस्।"},"he":{"stSmooth":"🔗 להקריא את המשפט ברצף","smoothHelp":"המשפט נשמע רציף וטבעי יותר, ולא מילה אחר מילה. כרטיסים עם הקלטה של המשפחה ממשיכים להשמיע את ההקלטה.","n52a":"הקול יכול לדבר מהר יותר. ואפשר להקריא ברצף משפטים מכמה פיקטוגרמות, בצורה טבעית יותר: מפעילים בהגדרות, מתחת לאורך המשפט."},"ar":{"stSmooth":"🔗 قراءة الجملة متصلة","smoothHelp":"تبدو الجملة متصلة وأكثر طبيعية، لا كلمة كلمة. البطاقات التي فيها تسجيل من العائلة تبقى تُسمِع هذا التسجيل.","n52a":"يمكن أن يتكلم الصوت أسرع. ويمكن أيضًا قراءة الجمل المكوّنة من عدة رموز متصلةً وبشكل أكثر طبيعية: فعّلها من الإعدادات، تحت طول الجملة."},"zh-hans":{"stSmooth":"🔗 整句连读","smoothHelp":"整句连起来读，更自然，不再一个词一个词地读。有家人录音的卡片仍然播放录音。","n52a":"语速可以调得更快。多个象形图标组成的句子也可以整句连读，更自然：在设置中句子长度下方打开。"},"zh-hant":{"stSmooth":"🔗 整句連讀","smoothHelp":"整句連起來讀，更自然，不再一個詞一個詞地讀。有家人錄音的卡片仍然播放錄音。","n52a":"語速可以調得更快。多張圖示組成的句子也可以整句連讀，更自然：在設定中句子長度下方開啟。"},"ja":{"stSmooth":"🔗 文をつなげて読む","smoothHelp":"ひとことずつではなく、文をつなげて自然に読みます。家族の録音があるカードは、その録音が流れます。","n52a":"話す速さをもっと速くできるようになりました。複数のピクトグラムの文も、つなげて自然に読めます。設定の「文の長さ」の下でオンにできます。"},"ko":{"stSmooth":"🔗 문장 이어서 읽기","smoothHelp":"한 단어씩 끊지 않고 문장을 이어서 더 자연스럽게 읽어요. 가족 녹음이 있는 카드는 그 녹음이 그대로 나와요.","n52a":"목소리를 더 빠르게 할 수 있어요. 그림 기호 여러 개로 만든 문장도 이어서 더 자연스럽게 읽을 수 있어요. 설정의 문장 길이 아래에서 켜세요."},"hi":{"stSmooth":"🔗 वाक्य एक साथ पढ़ें","smoothHelp":"वाक्य शब्द-दर-शब्द नहीं, जुड़कर और ज़्यादा स्वाभाविक सुनाई देता है। परिवार की रिकॉर्डिंग वाले कार्ड वही रिकॉर्डिंग चलाते हैं।","n52a":"आवाज़ अब और तेज़ बोल सकती है। कई पिक्टोग्राम वाले वाक्य भी एक साथ, ज़्यादा स्वाभाविक ढंग से पढ़े जा सकते हैं: सेटिंग्स में, वाक्य की लंबाई के नीचे चालू करें।"},"bn":{"stSmooth":"🔗 বাক্য একটানা পড়া","smoothHelp":"বাক্যটি শব্দে শব্দে নয়, একটানা ও আরও স্বাভাবিক শোনায়। পরিবারের রেকর্ডিং থাকা কার্ডে সেই রেকর্ডিংই বাজে।","n52a":"কণ্ঠ এখন আরও দ্রুত বলতে পারে। কয়েকটি পিক্টোগ্রামের বাক্যও একটানা, আরও স্বাভাবিকভাবে পড়া যায়: সেটিংসে, বাক্যের দৈর্ঘ্যের নিচে চালু করুন।"},"id":{"stSmooth":"🔗 Baca kalimat sekaligus","smoothHelp":"Kalimat terdengar menyambung dan lebih alami, tidak kata per kata. Kartu dengan rekaman keluarga tetap memutar rekaman itu.","n52a":"Suara bisa lebih cepat. Kalimat dengan beberapa piktogram juga bisa dibaca sekaligus, lebih alami: aktifkan di Pengaturan, di bawah panjang kalimat."},"ur":{"stSmooth":"🔗 جملہ ایک ساتھ پڑھیں","smoothHelp":"جملہ لفظ بہ لفظ نہیں، جڑ کر اور زیادہ فطری سنائی دیتا ہے۔ خاندان کی ریکارڈنگ والے کارڈ وہی ریکارڈنگ چلاتے ہیں۔","n52a":"آواز اب زیادہ تیز بول سکتی ہے۔ کئی پکٹوگرام والے جملے بھی ایک ساتھ، زیادہ فطری انداز میں پڑھے جا سکتے ہیں: ترتیبات میں، جملے کی لمبائی کے نیچے آن کریں۔"},"tr":{"stSmooth":"🔗 Cümleyi tek seferde oku","smoothHelp":"Cümle kelime kelime değil, akıcı ve daha doğal duyulur. Aile kaydı olan kartlar yine o kaydı çalar.","n52a":"Ses artık daha hızlı konuşabilir. Birkaç piktogramlı cümleler de tek seferde, daha doğal okunabilir: Ayarlar'da, cümle uzunluğunun altından açın."},"vi":{"stSmooth":"🔗 Đọc liền cả câu","smoothHelp":"Câu được đọc liền mạch và tự nhiên hơn, không đọc từng từ một. Thẻ có ghi âm của gia đình vẫn phát bản ghi âm đó.","n52a":"Giọng đọc giờ có thể nhanh hơn. Câu gồm nhiều hình biểu tượng cũng có thể đọc liền, tự nhiên hơn: bật trong Cài đặt, bên dưới độ dài câu."}};
 Object.keys(SMOOTH_STR).forEach(l=>{ I18N[l]=Object.assign(I18N[l]||{}, SMOOTH_STR[l]); });
+/* Confirmar al borrar una tarjeta (v53): el mismo texto ya traducido de "Borrar esta copia"; en ucraniano, sin el pronombre femenino. */
+Object.keys(I18N).forEach(l=>{ if(I18N[l].snapDelSure) I18N[l].delPicSure=I18N[l].snapDelSure; });
+I18N.uk.delPicSure="Торкніться ще раз, щоб видалити";
 function applyLang(){
   const L=lang();
   document.documentElement.lang=L;
   document.title=APP_TITLES[L]||APP_TITLES.en;
   document.documentElement.dir=(LANG_BY[L]&&LANG_BY[L].rtl)?"rtl":"ltr";
   document.querySelectorAll("[data-i18n]").forEach(el=>{ const k=el.getAttribute("data-i18n"); if(k) el.textContent=t(k); });
+  updateShareBadge(); // la línea de arriba reescribe "Guardar": se vuelve a poner la marca si falta hacer copia
   document.querySelectorAll("[data-i18n-html]").forEach(el=>{ const k=el.getAttribute("data-i18n-html"); if(k) el.innerHTML=t(k); });
   document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ const k=el.getAttribute("data-i18n-ph"); if(k) el.setAttribute("placeholder",t(k)); });
   document.querySelectorAll("[data-i18n-title]").forEach(el=>{ const k=el.getAttribute("data-i18n-title"); if(k) el.setAttribute("title",t(k)); });
@@ -1688,7 +1695,7 @@ function renderCats(){
   const all={id:"__fav",name:t("favs"),dot:"⭐"};
   [all,...state.cats].forEach(c=>{
     const b=document.createElement("button"); b.className="cat"+((state.curCat===c.id)?" active":""); b.setAttribute("aria-pressed", state.curCat===c.id?"true":"false");
-    b.innerHTML=`<span class="dot" aria-hidden="true">${c.dot||"📁"}</span>${escapeHtml(c.id==="__fav"?c.name:dispCat(c))}`;
+    b.innerHTML=`<span class="dot" aria-hidden="true">${escapeHtml(String(c.dot||"📁"))}</span>${escapeHtml(c.id==="__fav"?c.name:dispCat(c))}`;
     b.onclick=()=>{state.curCat=c.id; renderCats(); renderBoard();};
     wrap.appendChild(b);
   });
@@ -1734,7 +1741,8 @@ function renderBoard(){
     // En modo editor la tarjeta es un grupo y el botón ✏️ es el control (no se anidan botones).
     if(careMode){ card.setAttribute("role","group"); } else { card.setAttribute("role","button"); card.setAttribute("tabindex","0"); }
     card.setAttribute("aria-label",dispName(p));
-    card.innerHTML=`${p.fav?'<div class="fav" aria-hidden="true">⭐</div>':''}<div class="img" style="background-image:url('${p.img}')"></div>${nameHtml(p)}<button class="edit" aria-label="${escapeHtml(t("ariaEdit"))}${escapeHtml(dispName(p))}">✏️</button>`;
+    card.innerHTML=`${p.fav?'<div class="fav" aria-hidden="true">⭐</div>':''}<div class="img"></div>${nameHtml(p)}<button class="edit" aria-label="${escapeHtml(t("ariaEdit"))}${escapeHtml(dispName(p))}">✏️</button>`;
+    card.querySelector(".img").style.backgroundImage=`url('${p.img}')`; // fuera del HTML: una copia .json ajena no puede colar código aquí
     bindSelect(card,p,careMode);
     if(!careMode) card.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); if(!e.repeat) trySelect(p,card); } });
     card.querySelector(".edit").onclick=(e)=>{e.stopPropagation(); openEdit(p);};
@@ -1893,11 +1901,12 @@ $("#fileCam").onchange=e=>handleFiles(e.target.files);
 $("#fileLib").onchange=e=>handleFiles(e.target.files);
 async function handleFiles(files){
   const arr=[...files]; if(!arr.length) return;
+  const cat=state.curCat&&state.curCat!=="__fav"?state.curCat:state.cats[0].id; // todas a la categoría abierta
   // primera abre el editor con su imagen; las demás se guardan con nombre vacío
   for(let i=0;i<arr.length;i++){
     const dataUrl=await readFile(arr[i]); const img=await processImage(dataUrl);
-    if(i===0){ pending={img, editingId:null, audio:null}; openEditSheet({name:"",cat:state.curCat&&state.curCat!=="__fav"?state.curCat:state.cats[0].id,tags:[],fav:false}); }
-    else { state.pics.push({id:uid(),name:"",img,cat:state.cats[0].id,tags:[],fav:false,uses:0,created:Date.now()+i,pos:state.pics.length+i}); }
+    if(i===0){ pending={img, editingId:null, audio:null}; openEditSheet({name:"",cat,tags:[],fav:false}); }
+    else { state.pics.push({id:uid(),name:"",img,cat,tags:[],fav:false,uses:0,created:Date.now()+i,pos:state.pics.length+i}); }
   }
   if(arr.length>1){markDirty(); await save(); renderBoard(); { const m=t("hManyAdded"); showHint(m.includes("{n}")?m.split("{n}").join(locNum(arr.length,lang())):arr.length+m); }}
   ["#fileCam","#fileLib"].forEach(s=>$(s).value="");
@@ -2026,6 +2035,7 @@ function openEditSheet(p){
     $("#fNameLoc").value = loc ? ((p.names&&p.names[LX]) || (BASE_NAMES[LX]&&BASE_NAMES[LX][p.name]) || "") : ""; } buildCatSelect(p.cat); $("#fTags").value=(p.tags||[]).join(", ");
   editFav=!!p.fav; $("#fFav").classList.toggle("on",editFav);
   $("#delPic").classList.toggle("hidden", !(pending&&pending.editingId));
+  delete $("#delPic").dataset.armed; $("#delPic").textContent=t("delPic"); // cada tarjeta empieza sin confirmar
   $("#moveWrap").classList.toggle("hidden", !(pending&&pending.editingId));
   buildTagSuggest();
   updateRecUI(); updateBgUI();
@@ -2034,7 +2044,7 @@ function openEditSheet(p){
 function openEdit(p){pending={img:p.img,editingId:p.id,audio:p.audio||null,arasaac:!!p.arasaac}; openEditSheet(p);}
 
 /* ---- Grabar voz de un familiar (opcional) ---- */
-let mediaRec=null, recChunks=[], recTimer=null;
+let mediaRec=null, recTimer=null;
 function updateRecUI(){
   const has=!!(pending&&pending.audio);
   $("#recPlay").classList.toggle("hidden",!has);
@@ -2045,17 +2055,20 @@ function updateRecUI(){
 async function startRec(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !("MediaRecorder" in window)){
     showHint(t("hNoRec")); return; }
+  const pd=pending; if(!pd) return; // la grabación es solo de esta tarjeta: si se cierra la hoja, se descarta
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    recChunks=[]; mediaRec=new MediaRecorder(stream);
+    if(pending!==pd){ stream.getTracks().forEach(t=>t.stop()); return; } // cerraron la hoja mientras se pedía permiso
+    const recChunks=[]; mediaRec=new MediaRecorder(stream);
     mediaRec.ondataavailable=e=>{ if(e.data&&e.data.size) recChunks.push(e.data); };
     mediaRec.onstop=async()=>{
       stream.getTracks().forEach(t=>t.stop());
+      if(pending!==pd) return;
       const type=recChunks[0]?recChunks[0].type:"audio/webm";
       const blob=new Blob(recChunks,{type});
       const dataUrl=await new Promise(r=>{const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob);});
-      if(!pending) pending={img:null,editingId:null,audio:null};
-      pending.audio=dataUrl; updateRecUI(); showHint(t("hRecReady"));
+      if(pending!==pd) return;
+      pd.audio=dataUrl; updateRecUI(); showHint(t("hRecReady"));
     };
     mediaRec.start();
     const rb=$("#recBtn"); rb.classList.add("recording"); rb.textContent=t("recStop");
@@ -2095,6 +2108,8 @@ $("#savePic").onclick=async()=>{
 };
 $("#delPic").onclick=async()=>{
   if(!pending||!pending.editingId)return;
+  if(!armed($("#delPic"),"delPicSure","delPic")) return; // dos toques, como en Restaurar
+  stopRec();
   state.pics=state.pics.filter(p=>p.id!==pending.editingId);
   markDirty();
   await save(); pending=null; $("#editScrim").classList.remove("show"); renderBoard();
@@ -2191,12 +2206,12 @@ async function doShare(includePhotos=true){
     const file=new File([html],fileName,{type:"text/html"});
     if(navigator.canShare && navigator.canShare({files:[file]})){
       await navigator.share({files:[file], title:"TalkPics", text});
-      if(includePhotos){ dirty=false; updateShareBadge(); }
+      if(includePhotos) clearDirty();
       return;
     }
   }catch(e){ /* cancelado o no disponible → descargamos */ }
   downloadHtml(html, fileName);
-  if(includePhotos){ dirty=false; updateShareBadge(); }
+  if(includePhotos) clearDirty();
 }
 function openExportChoice(){ $("#exportScrim").classList.add("show"); }
 $("#shareBtn").onclick=openExportChoice;
@@ -2210,6 +2225,7 @@ $("#exportBtn").onclick=()=>{
   const blob=new Blob([JSON.stringify({pics:state.pics,cats:state.cats,settings:state.settings})],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
   a.download="talkpics-copia-"+new Date().toISOString().slice(0,10)+".json"; a.click();
+  clearDirty(); // la copia .json lleva todo: también cuenta como copia hecha
 };
 /* Restaurar .json: se valida antes de tocar nada, se pide un segundo toque en el mismo botón (armed), se guarda
    una copia de lo actual (clave "preUpdate", la misma de "Copia de antes de actualizar") y no se repiten

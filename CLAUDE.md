@@ -25,7 +25,7 @@ Responde en español, directo y sin relleno. Distingue hecho comprobado de supos
 | `TalkPics.html` | Toda la app (HTML+CSS+JS). ~800 KB, ~3.000 líneas muy largas. Datos en IndexedDB del dispositivo |
 | `index.html` | Web de presentación en 23 idiomas (`<span data-xx>`). ~390 KB |
 | `sw.js` | Service worker. `VERSION` = versión publicada |
-| `tests/smoke.mjs` | Prueba smoke: 23 idiomas, 390×844 y 320 px, sin peticiones externas |
+| `tests/smoke.mjs` | Prueba smoke: 23 idiomas, 390×844 y 320 px, sin peticiones externas. Y cinco acciones del editor (copia, grabar, borrar, varias fotos, restaurar) |
 | `.github/workflows/` | `smoke.yml` (cada push/PR) y `gitleaks.yml` |
 | `bg/` | Quitar fondo de fotos en el dispositivo (ONNX + U²-Net, ~19,5 MB). No mover |
 | `video/` | Vídeo demo por idioma de la web |
@@ -43,9 +43,11 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 6. PR en borrador contra `TalkPics`. Él fusiona. Pages publica en 1-2 min; la CDN puede servir lo viejo unos 10 min.
 7. Comprobar el despliegue con la API: `gh api repos/sebaandrada-cell/talkpics/pages/builds/latest`.
 
-## Estado a 16 dic 2026
+## Estado a 23 dic 2026
 
-- Publicada **v50** (PR #66, 16 dic): revisión con DeepSeek de zh-hans, zh-hant, ja y ko (tratamiento coherente, sin «他»/«あなた», un solo término para pictograma, palabras de Taiwán). Antes, v49 (PR #64): pictogramas ARASAAC en las tarjetas iniciales (ver abajo). Antes, v48 (PR #62): cabecera del editor sin scroll lateral a 320-375 px, titular turco, árabe «ذوي التوحّد».
+- **v53** (23 dic): el aviso de «Guardar» se conserva al cerrar la app (clave `dirty` de IndexedDB) y lo apaga también la copia .json; una grabación cancelada ya no pasa a otra tarjeta; borrar tarjeta pide dos toques; varias fotos van a la categoría abierta; una copia .json manipulada no ejecuta código. La prueba smoke comprueba estas cinco acciones.
+- v52 (PR #69): leer la frase de corrido y voz hasta 1.8. v51 (PR #68): nepalí «वर्ग».
+- v50 (PR #66, 16 dic): revisión con DeepSeek de zh-hans, zh-hant, ja y ko (tratamiento coherente, sin «他»/«あなた», un solo término para pictograma, palabras de Taiwán). Antes, v49 (PR #64): pictogramas ARASAAC en las tarjetas iniciales (ver abajo). Antes, v48 (PR #62): cabecera del editor sin scroll lateral a 320-375 px, titular turco, árabe «ذوي التوحّد».
 - 23 idiomas. Revisión nativa hecha en nepalí (AutismCare Nepal Society, con crédito en la app) y vietnamita parcial ("con" → "tôi", v46). zh-hans, zh-hant, ja y ko revisados por IA (DeepSeek, v50), no por nativos. Al revisar con IA: comparar cada propuesta con el texto actual (DeepSeek quita los U+FE0F de los emojis y a veces se come frases) y no aceptar cambios en fldName/fldNameLoc/phName ni en el dos puntos de las etiquetas aria. Sin revisar: hi, bn, id, ur, tr y el resto de los añadidos después de es/ca/en.
 - Google Play: prueba cerrada, sin testers suficientes. El keystore está en su Mac y la contraseña en el llavero de Apple: nunca en el repo.
 
