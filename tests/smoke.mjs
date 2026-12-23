@@ -24,7 +24,7 @@ const server = http.createServer(async (req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
 const failures = [];
 
 async function check(url, lang, test) {
@@ -87,7 +87,83 @@ for (const lang of LANGS) {
   });
 }
 
+// Editor actions (v53). Opening the pages did not catch these: each one lost or mixed up a family's cards.
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+const ok = (cond, what) => { if (!cond) throw new Error(what); };
+async function action(name, run) {
+  await check(`TalkPics.html?lang=es#${name}`, "es", async page => {
+    const ready = () => page.waitForFunction(() => document.querySelector("#grid")?.childElementCount > 0, null, { timeout: 10000 });
+    const editor = () => page.evaluate(() => { document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")); state.mode = "care"; applyBodyClasses(); renderCats(); renderBoard(); });
+    await ready(); await editor();
+    await run(page, async () => { await page.reload({ waitUntil: "load" }); await ready(); await editor(); });
+  });
+}
+const badge = page => page.evaluate(() => dirty && document.querySelector("#shareBar .lbl").textContent.includes("•"));
+const count = page => page.evaluate(() => state.pics.length);
+
+await action("reminder", async (page, reopen) => {
+  ok(!(await badge(page)), "a new install already asks for a backup");
+  await page.locator("#grid .edit").first().click();
+  await page.click("#savePic");
+  ok(await badge(page), "no reminder after a change");
+  await page.waitForTimeout(200); await reopen();
+  ok(await badge(page), "the backup reminder is lost when the app is reopened");
+  await page.evaluate(() => applyLang());
+  ok(await badge(page), "the backup reminder is lost when the language changes");
+  await page.click("#setBtn");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.click("#exportBtn")]);
+  ok(file.suggestedFilename().endsWith(".json"), "no .json backup");
+  ok(!(await badge(page)), "the .json backup does not clear the reminder");
+  await page.waitForTimeout(200); await reopen();
+  ok(!(await badge(page)), "the reminder comes back after a backup");
+});
+
+await action("recording", async page => {
+  await page.locator("#grid .edit").first().click();
+  await page.click("#recBtn"); await page.waitForSelector("#recBtn.recording");
+  await page.waitForTimeout(400); await page.click("#editCancel"); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => pending === null), "a cancelled recording waits for the next card");
+  await page.locator("#grid .edit").nth(1).click();
+  await page.click("#recBtn"); await page.waitForSelector("#recBtn.recording");
+  await page.waitForTimeout(400); await page.click("#recBtn");
+  await page.waitForFunction(() => pending?.audio?.startsWith("data:audio"), null, { timeout: 5000 });
+  await page.click("#savePic"); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => state.pics.filter(p => p.audio).length) === 1, "the recording is not on exactly one card");
+});
+
+await action("delete", async page => {
+  const n = await count(page), edit = i => page.locator("#grid .edit").nth(i).click();
+  await edit(0); await page.click("#delPic");
+  ok(await count(page) === n, "one tap deletes a card");
+  await page.click("#editCancel"); await edit(1); await page.click("#delPic");
+  ok(await count(page) === n, "the confirmation is carried over to another card");
+  await page.click("#delPic"); await page.waitForTimeout(200);
+  ok(await count(page) === n - 1, "two taps do not delete the card");
+});
+
+await action("photos", async page => {
+  const n = await count(page);
+  const cat = await page.evaluate(() => { const c = state.cats[2].id; state.curCat = c; renderCats(); renderBoard(); return c; });
+  await page.setInputFiles("#fileLib", ["a", "b", "c"].map(x => ({ name: x + ".png", mimeType: "image/png", buffer: PNG })));
+  await page.waitForFunction(m => state.pics.length === m, n + 2, { timeout: 5000 });
+  await page.fill("#fName", "Foto"); await page.click("#savePic"); await page.waitForTimeout(200);
+  const cats = await page.evaluate(m => state.pics.slice(m).map(p => p.cat), n);
+  ok(cats.length === 3 && cats.every(c => c === cat), `photos went to ${cats} instead of ${cat}`);
+});
+
+await action("restore", async page => {
+  const evil = `<img src=x onerror="window.hacked=1">`;
+  const data = await page.evaluate(() => JSON.parse(JSON.stringify({ pics: state.pics, cats: state.cats, settings: state.settings })));
+  data.cats[0].dot = evil; data.pics.forEach(p => { p.img = `x')">${evil}`; });
+  await page.click("#setBtn");
+  await page.setInputFiles("#fileRestore", { name: "x.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
+  await page.waitForFunction(() => document.querySelector("#importBtn").dataset.armed);
+  await page.click("#importBtn"); await page.waitForTimeout(600);
+  ok(await page.evaluate(() => state.cats[0].dot.includes("onerror")), "the test backup was not restored");
+  ok(await page.evaluate(() => !window.hacked && !document.querySelector("#cats img, #grid img")), "a .json backup can run code");
+});
+
 await browser.close();
 server.close();
 if (failures.length) { console.error(`\n${failures.length} failed:\n` + failures.join("\n")); process.exit(1); }
-console.log(`\nAll ${LANGS.length * 2} pages opened without errors.`);
+console.log(`\nAll ${LANGS.length * 2} pages opened and the editor actions work.`);
