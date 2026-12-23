@@ -257,6 +257,40 @@ await action("sentence-stay", async page => {
   ok(!miss.length, `missing texts: ${miss.join(", ")}`);
 });
 
+// Core words pack (v57): optional, only adds, works from the bundled pictograms and can be taken out again.
+await action("core-words", async page => {
+  const snap = () => page.evaluate(() => JSON.stringify([state.cats.filter(c => c.id !== "basicas"), state.pics.filter(p => p.pack !== "basicas")]));
+  const press = async id => { await page.click("#setBtn"); await page.click(id); };
+  const before = await snap(), n = await count(page);
+  ok(!(await page.evaluate(() => state.cats.some(c => c.id === "basicas") || state.pics.some(p => p.pack))), "the pack is there before anyone asks for it");
+  await press("#coreBtn"); await page.waitForFunction(m => state.pics.length === m + 24, n, { timeout: 10000 });
+  ok(await snap() === before, "adding the pack changes the family's cards");
+  const bad = await page.evaluate(() => { const own = { id: "x", name: "Abrir" };
+    return [...LANG_CODES.filter(l => l !== "es").flatMap(l => state.pics.filter(p => p.pack).filter(p => !dispNameIn(p, l) || !BASIC_NAMES[l].includes(dispNameIn(p, l))).map(p => l + ":" + p.name)),
+      ...LANG_CODES.filter(l => dispNameIn(own, l) !== "Abrir").map(l => l + ": a family card is translated"),
+      ...LANG_CODES.flatMap(l => Object.keys(BASIC_STR.es).filter(k => !(k in I18N[l])).map(k => l + ":" + k)),
+      ...state.pics.filter(p => p.pack && !(p.arasaac && p.basePicto && p.img.startsWith("data:image/jpeg"))).map(p => "picto " + p.name)]; });
+  ok(!bad.length, `core words: ${bad.join(", ")}`);
+  ok(!(await page.evaluate(() => hasOwnMedia())), "the pack is taken for family photos");
+  await press("#coreBtn"); await page.waitForTimeout(300);
+  ok(await count(page) === n + 24, "pressing twice duplicates the pack");
+  await page.evaluate(async () => { state.pics.find(p => p.name === "Yo").audio = "data:audio/webm;base64,AAAA"; await save(); });
+  await press("#coreDel"); ok(await count(page) === n + 24, "one tap removes the pack");
+  await page.click("#coreDel"); await page.waitForTimeout(300);
+  ok(await count(page) === n + 1 && await page.evaluate(() => state.pics.some(p => p.name === "Yo" && p.audio)), "a recorded card is removed with the pack");
+  await page.evaluate(async () => { delete state.pics.find(p => p.name === "Yo").audio; await save(); });
+  await page.click("#setClose"); await press("#coreDel"); await page.click("#coreDel"); await page.waitForTimeout(300);
+  ok(await count(page) === n && await snap() === before && !(await page.evaluate(() => state.cats.some(c => c.id === "basicas"))), "removing the pack does not leave everything as it was");
+});
+// Every bundled pictogram the app can ask for must be in the service worker's list, or it is missing offline.
+{
+  const sw = await readFile(join(ROOT, "sw.js"), "utf8"), app = await readFile(join(ROOT, "TalkPics.html"), "utf8");
+  const listed = new Set(JSON.parse(sw.match(/const PICTOS = (\[[\d,]+\])/)[1]));
+  const used = [...Object.values(JSON.parse(app.match(/const PICTO_IDS=(\{.*?\});/)[1])), ...JSON.parse(app.match(/const BASIC_PACK=(\[.*?\]);/)[1]).map(c => c[1])];
+  const miss = used.filter(id => !listed.has(id));
+  if (miss.length) failures.push(`sw.js does not cache pictos: ${miss}`);
+}
+
 await browser.close();
 server.close();
 if (failures.length) { console.error(`\n${failures.length} failed:\n` + failures.join("\n")); process.exit(1); }

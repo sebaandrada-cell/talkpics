@@ -45,8 +45,9 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 ## Estado a 23 dic 2026
 
-- **v58** (PR en borrador): ajuste «👆 No abrir la tarjeta en grande» (`stripStay`, apagado por defecto, debajo del largo de la frase): al formar frases la tarjeta se oye y se suma sin abrirse. Traducción automática. La v57 es el pack de palabras básicas (PR #74): si #74 se fusiona después de este, hay que subirle el número.
-- **v55** (PR en borrador): el almacenamiento persistente ya no se pide al abrir (Firefox enseñaba su aviso encima de la bienvenida), sino al guardar la primera foto o grabación; quien ya tenía fotos, al entrar en modo editor. La web de presentación ya no lo pide.
+- **v58** (PR en borrador): ajuste «👆 No abrir la tarjeta en grande» (`stripStay`, apagado por defecto, debajo del largo de la frase): al formar frases la tarjeta se oye y se suma sin abrirse. Traducción automática.
+- **v57** (PR #74, publicada el 23 dic): pack opcional de 24 palabras básicas («yo», «mira», «dame»…), con ARASAAC. Botón en Ajustes, apagado hasta que se pulsa, y botón para quitarlo. Traducción automática en 22 idiomas, avisada en Ajustes (`coreMt`); si una persona nativa revisa un idioma, dejar su `coreMt` en "". No está hecho con logopedas: no decirlo.
+- **v55** (PR #72, publicada el 23 dic): el almacenamiento persistente ya no se pide al abrir (Firefox enseñaba su aviso encima de la bienvenida), sino al guardar la primera foto o grabación; quien ya tenía fotos, al entrar en modo editor. La web de presentación ya no lo pide.
 - **v54** (PR #71, publicada el 23 dic): ARASAAC también para las familias que ya usaban la app y pictogramas sin recortar (ver abajo).
 - **v53** (23 dic): el aviso de «Guardar» se conserva al cerrar la app (clave `dirty` de IndexedDB) y lo apaga también la copia .json; una grabación cancelada ya no pasa a otra tarjeta; borrar tarjeta pide dos toques; varias fotos van a la categoría abierta; una copia .json manipulada no ejecuta código. La prueba smoke comprueba estas cinco acciones.
 - v52 (PR #69): leer la frase de corrido y voz hasta 1.8. v51 (PR #68): nepalí «वर्ग».
@@ -56,7 +57,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 ## ARASAAC en las tarjetas iniciales (v49, publicada)
 
-- Instalaciones nuevas: pictogramas ARASAAC por defecto, empaquetados en `pictos/<id>.webp` (90 archivos, 400 px, unos 860 KB), precacheados por `sw.js` en su propia caché `tp-pictos-1`: funciona sin conexión.
+- Instalaciones nuevas: pictogramas ARASAAC por defecto, empaquetados en `pictos/<id>.webp` (90 archivos, 400 px, unos 860 KB; desde v57 hay 24 más, del pack de palabras básicas), precacheados por `sw.js` en su propia caché `tp-pictos-1`: funciona sin conexión.
 - Desde **v54** (23 dic, pedido por él) también las familias que ya usaban la app pasan a ARASAAC al actualizar (migración `pictoV54`), salvo quien eligió «Volver a los emojis» (`pictoStyle:"emoji"`). Nunca toca fotos ni tarjetas renombradas o cambiadas. En modo editor sale un aviso (`#picWarn`, `pictoNote`) con «Volver a los emojis» en un toque; también en Ajustes → "🖼️ Dibujos de las tarjetas de inicio", y la copia de antes de actualizar lo deshace todo.
 - v56: una tarjeta de inicio cuenta como «dibujo de la app» si su imagen es PNG (emoji) o SVG (escena); antes se exigía el mismo PNG píxel a píxel y en su iPhone «Arroz con salsa de tomate» se quedó con emoji. La migración `pictoV56` repasa las instalaciones con ARASAAC elegido. Fotos y pictogramas del buscador son JPEG y no se tocan.
 - v54: los pictogramas (`p.arasaac`) se ven enteros en la tarjeta (`.img.pict`, `contain` sobre blanco); las fotos siguen llenando (`cover`).
