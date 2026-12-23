@@ -857,7 +857,7 @@
 const PRISTINE_HTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 /* ============ Almacenamiento local (IndexedDB, sin internet) ============ */
 /* Versión de la app: tiene que ser igual que VERSION en sw.js. Súbelos juntos en cada versión. */
-const APP_VER="talkpics-v54";
+const APP_VER="talkpics-v55";
 const verNum=v=>{ const m=/talkpics-v(\d+)/.exec(v||""); return m?+m[1]:0; };
 const DB_NAME="talkpics", STORE="kv";
 let db=null;
@@ -1095,10 +1095,23 @@ function processImage(dataUrl){return new Promise((res)=>{
 /* Guardar espera a que cada escritura se confirme (dbPut): si falta espacio el fallo llega al confirmar.
    Devuelve true/false. El aviso sale una vez por racha de fallos (saveWarned) y se rearma al volver a guardar bien. */
 let saveWarned=false;
+/* Almacenamiento persistente (v55): que el navegador no borre las fotos y grabaciones si le falta espacio.
+   Firefox lo pregunta con un aviso, que antes salía nada más abrir, encima de la bienvenida. Ahora se pide una vez por
+   visita y solo si ya hay algo de la familia (foto, grabación o pictograma elegido): al guardar en modo editor,
+   o al entrar en él si ya lo había. En Firefox nunca en modo niño. */
+const persistPrompts=/Firefox\//.test(navigator.userAgent);
+let persistAsked=false;
+// Los emojis de inicio son PNG; toda imagen que pone la familia se guarda como JPEG.
+function hasOwnMedia(){ return (state.pics||[]).some(p=>p.audio || (!p.basePicto && typeof p.img==="string" && /^data:image\/jpe?g/i.test(p.img))); }
+function askPersist(){
+  if(persistAsked || !/^https?:$/.test(location.protocol) || !hasOwnMedia()) return;
+  persistAsked=true;
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+}
 async function save(){
   let ok=true;
   for(const [k,v] of [["pics",state.pics],["cats",state.cats],["settings",state.settings]]){ if(!(await dbPut(k,v))) ok=false; }
-  if(ok) saveWarned=false;
+  if(ok){ saveWarned=false; if(state.mode==="care") askPersist(); }
   else if(!saveWarned){ saveWarned=true; try{ showHint(t("saveFail"),12000); }catch(e){} }
   return ok;
 }
@@ -1848,7 +1861,7 @@ $("#clearStrip").onclick=()=>{state.strip=[]; renderStrip();};
 let holdT=null;
 const lock=$("#lockBtn");
 function startHold(){ showHint(t("hHold"));
-  holdT=setTimeout(()=>{ const kb=document.activeElement===lock; state.mode="care"; applyBodyClasses(); renderCats(); renderBoard(); hideHint();
+  holdT=setTimeout(()=>{ const kb=document.activeElement===lock; state.mode="care"; applyBodyClasses(); renderCats(); renderBoard(); hideHint(); askPersist();
     if(typeof maybeShowNews==="function" && maybeShowNews()) return;
     if(kb){ try{ $("#doneBtn").focus(); }catch(e){} } },1200);}
 function endHold(){clearTimeout(holdT); }
@@ -2900,6 +2913,7 @@ $("#helpBtn").onclick=()=>{ $("#setScrim").classList.remove("show"); showWelcome
 (async()=>{
   try{ db=await openDB(); }catch(e){ alert(t("dbFail")); }
   await load();
+  if(!persistPrompts) askPersist(); // Chrome, Edge y Safari deciden solos, sin preguntar: quien ya tiene fotos sigue protegido al abrir
   // Primera vez: si el dispositivo pide "menos movimiento", arrancamos en modo calmo
   if(state.settings.calm===undefined){
     state.settings.calm=!!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -2918,7 +2932,6 @@ window.TP_TAIL=document.currentScript?document.currentScript.outerHTML:""; // pa
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("sw.js").catch(function(){});
-    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   });
 }
 
