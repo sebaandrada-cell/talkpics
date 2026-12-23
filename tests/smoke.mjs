@@ -163,6 +163,79 @@ await action("restore", async page => {
   ok(await page.evaluate(() => !window.hacked && !document.querySelector("#cats img, #grid img")), "a .json backup can run code");
 });
 
+// Persistent storage (v55): Firefox shows a permission prompt, and it used to cover the welcome sheet on the first visit.
+// `persist` is counted, not answered, so this checks when the app asks and not what the browser decides.
+const spy = ({ firefox }) => {
+  window.asked = 0;
+  StorageManager.prototype.persist = async () => { window.asked++; return false; };
+  if (firefox) Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0" });
+};
+const asked = page => page.evaluate(() => window.asked);
+const addPhoto = async page => {
+  await page.setInputFiles("#fileLib", { name: "a.png", mimeType: "image/png", buffer: PNG });
+  await page.waitForSelector("#editScrim.show");
+  await page.fill("#fName", "Foto"); await page.click("#savePic"); await page.waitForTimeout(300);
+};
+const reload = async page => {
+  await page.reload({ waitUntil: "load" });
+  await page.waitForFunction(() => document.querySelector("#grid")?.childElementCount > 0, null, { timeout: 10000 });
+  await page.waitForTimeout(300);
+};
+const holdPadlock = async page => {
+  await page.evaluate(() => document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")));
+  await page.hover("#lockBtn"); await page.mouse.down();
+  await page.waitForFunction(() => state.mode === "care", null, { timeout: 5000 }); await page.mouse.up();
+};
+
+await action("storage-photo", async page => {
+  await page.addInitScript(spy, { firefox: true }); await reload(page);
+  ok(await asked(page) === 0, "asks for storage as soon as a new install opens");
+  await holdPadlock(page);
+  ok(await asked(page) === 0, "asks for storage in the editor before there is any photo");
+  await page.locator("#grid .edit").first().click(); await page.click("#savePic"); await page.waitForTimeout(200);
+  ok(await asked(page) === 0, "asks for storage after a change without a photo or recording");
+  await page.evaluate(async () => { await setPictoStyle("emoji"); await save(); });
+  ok(await asked(page) === 0, "takes the starter emojis for family photos");
+  await addPhoto(page);
+  ok(await asked(page) === 1, "does not ask for storage when the first photo is saved");
+  await addPhoto(page);
+  ok(await asked(page) === 1, "asks for storage twice in the same visit");
+});
+
+await action("storage-recording", async page => {
+  await page.addInitScript(spy, { firefox: true }); await reload(page); await holdPadlock(page);
+  await page.locator("#grid .edit").first().click();
+  await page.click("#recBtn"); await page.waitForSelector("#recBtn.recording");
+  await page.waitForTimeout(400); await page.click("#recBtn");
+  await page.waitForFunction(() => pending?.audio?.startsWith("data:audio"), null, { timeout: 5000 });
+  await page.click("#savePic"); await page.waitForTimeout(300);
+  ok(await asked(page) === 1, "does not ask for storage when the first recording is saved");
+});
+
+await action("storage-existing", async page => {
+  await addPhoto(page); // a family that already had photos
+  await page.addInitScript(spy, { firefox: true }); await reload(page);
+  ok(await asked(page) === 0, "Firefox asks for storage on opening, in front of the child");
+  await page.evaluate(() => document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")));
+  await page.locator("#grid .pcard").first().click(); await page.waitForTimeout(300);
+  ok(await asked(page) === 0, "Firefox asks for storage when the child taps a card");
+  await reload(page); await holdPadlock(page); await page.waitForTimeout(200);
+  ok(await asked(page) === 1, "a family with photos is not asked on entering the editor");
+});
+
+await action("storage-silent", async page => {
+  await page.addInitScript(spy, { firefox: false }); await reload(page);
+  ok(await asked(page) === 0, "a new install without photos asks for storage");
+  await page.evaluate(() => { state.mode = "care"; applyBodyClasses(); renderBoard(); document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")); });
+  await addPhoto(page); await reload(page);
+  ok(await asked(page) === 1, "browsers without a prompt no longer protect existing photos on opening");
+});
+
+await check("index.html?lang=es#storage", "es", async page => {
+  await page.addInitScript(spy, { firefox: true }); await page.reload({ waitUntil: "load" }); await page.waitForTimeout(300);
+  ok(await asked(page) === 0, "the landing page asks for storage");
+});
+
 await browser.close();
 server.close();
 if (failures.length) { console.error(`\n${failures.length} failed:\n` + failures.join("\n")); process.exit(1); }
