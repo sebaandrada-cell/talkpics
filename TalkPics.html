@@ -857,7 +857,7 @@
 const PRISTINE_HTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 /* ============ Almacenamiento local (IndexedDB, sin internet) ============ */
 /* Versión de la app: tiene que ser igual que VERSION en sw.js. Súbelos juntos en cada versión. */
-const APP_VER="talkpics-v55";
+const APP_VER="talkpics-v56";
 const verNum=v=>{ const m=/talkpics-v(\d+)/.exec(v||""); return m?+m[1]:0; };
 const DB_NAME="talkpics", STORE="kv";
 let db=null;
@@ -1177,7 +1177,7 @@ async function load(){
     state.pics=SEED.map((s,i)=>({id:uid(), name:s[0], img:emojiImg(s[1],s[2]), cat:s[3], tags:[], fav:i<3, uses:0, created:Date.now()+i, pos:i}));
     ILLUS.forEach((s,i)=>state.pics.push({id:uid(), name:s[0], img:sceneImg(s[1]), cat:s[2], tags:[], fav:!!s[3], uses:0, created:Date.now()+SEED.length+i, pos:SEED.length+i}));
     const cm0=state.pics.find(p=>p.name==="Comida"); if(cm0) cm0.img=sceneImg("plato");
-    state.settings.pictoStyle="arasaac"; state.settings.pictoTodo=true; state.settings.pictoV54=true; // v49: instalación nueva = pictogramas de ARASAAC (se ponen al final de load)
+    state.settings.pictoStyle="arasaac"; state.settings.pictoTodo=true; state.settings.pictoV54=true; state.settings.pictoV56=true; // v49: instalación nueva = pictogramas de ARASAAC (se ponen al final de load)
     state.settings.seedV2=true; state.settings.seedV3=true; state.settings.seedV4=true; state.settings.seedV5=true; state.settings.seedV6=true; state.settings.seedV7=true; state.settings.seedV8=true; state.settings.seedV9=true; state.settings.seedV10=true; state.settings.seedV11=true; state.settings.seedV12=true;
     await save();
   }
@@ -1302,6 +1302,8 @@ async function load(){
     if(state.settings.pictoStyle!=="arasaac" && state.settings.pictoStyle!=="emoji"){ state.settings.pictoTodo=true; state.settings.pictoNote=true; }
     state.settings.pictoV54=true; await save();
   }
+  // v56: con ARASAAC elegido, pasa las tarjetas de inicio que se quedaron con emoji por la comparación píxel a píxel.
+  if(!state.settings.pictoV56){ if(state.settings.pictoStyle==="arasaac") state.settings.pictoTodo=true; state.settings.pictoV56=true; await save(); }
   if(state.settings.pictoTodo){ const r=await setPictoStyle("arasaac"); if(!r.fail) delete state.settings.pictoTodo;
     if(state.settings.pictoNote && !r.n && !r.fail && !(state.pics||[]).some(p=>p.basePicto)) delete state.settings.pictoNote; // nada que avisar
     await save(); }
@@ -1349,7 +1351,10 @@ async function setPictoStyle(style){
   for(const p of state.pics||[]){
     if(style==="arasaac"){
       const id=pictoId(p.name); if(!id || p.basePicto || p.arasaac || p.imgOrig || typeof p.img!=="string") continue;
-      const a=baseArt(p.name); if(p.img!==a.emoji && p.img!==a.scene && !isOrigArt(p)) continue; // la familia la cambió
+      // v56: dibujo de la app = PNG (emojiImg) o SVG (escenas); fotos, pictogramas del buscador e importados son JPEG.
+      // Antes se exigía el mismo PNG píxel a píxel, y una tarjeta dibujada por una versión o un sistema anteriores
+      // (en un iPhone, «Arroz con salsa de tomate») se tomaba por cambiada y se quedaba con emoji.
+      if(!/^data:image\/(png|svg)/.test(p.img)) continue; // la familia le puso una foto o un pictograma
       const img=await pictoImg(id); if(!img){ fail++; continue; }
       p.img=img; p.arasaac=true; p.basePicto=id; n++;
     } else {

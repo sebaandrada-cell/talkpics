@@ -57,6 +57,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 - Instalaciones nuevas: pictogramas ARASAAC por defecto, empaquetados en `pictos/<id>.webp` (90 archivos, 400 px, unos 860 KB), precacheados por `sw.js` en su propia caché `tp-pictos-1`: funciona sin conexión.
 - Desde **v54** (23 dic, pedido por él) también las familias que ya usaban la app pasan a ARASAAC al actualizar (migración `pictoV54`), salvo quien eligió «Volver a los emojis» (`pictoStyle:"emoji"`). Nunca toca fotos ni tarjetas renombradas o cambiadas. En modo editor sale un aviso (`#picWarn`, `pictoNote`) con «Volver a los emojis» en un toque; también en Ajustes → "🖼️ Dibujos de las tarjetas de inicio", y la copia de antes de actualizar lo deshace todo.
+- v56: una tarjeta de inicio cuenta como «dibujo de la app» si su imagen es PNG (emoji) o SVG (escena); antes se exigía el mismo PNG píxel a píxel y en su iPhone «Arroz con salsa de tomate» se quedó con emoji. La migración `pictoV56` repasa las instalaciones con ARASAAC elegido. Fotos y pictogramas del buscador son JPEG y no se tocan.
 - v54: los pictogramas (`p.arasaac`) se ven enteros en la tarjeta (`.img.pict`, `contain` sobre blanco); las fotos siguen llenando (`cover`).
 - `PICTO_IDS` (nombre en castellano → id) en `TalkPics.html`. La escala de dolor (4 tarjetas de salud) se queda con emoji.
 - Atribución: las tarjetas convertidas llevan `arasaac:true` (impresión y OBZ), más `pictos/LICENSE.txt`.
