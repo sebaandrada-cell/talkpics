@@ -1,14 +1,14 @@
 /* TalkPics service worker: guarda la app en el dispositivo para que abra sin internet.
    Para publicar una actualización, cambia el número de VERSION y, igual, APP_VER en TalkPics.html. */
-const VERSION = "talkpics-v56";
+const VERSION = "talkpics-v57";
 // Herramienta de "quitar el fondo" (carpeta bg/, unos 8 MB de descarga): caché aparte que NO se borra al cambiar VERSION,
 // para no volver a descargarla en cada actualización. Si cambian esos archivos, sube este número.
 const BG_CACHE = "tp-bgtool-1";
-// Pictogramas de ARASAAC de las tarjetas de inicio (carpeta pictos/, unos 860 KB): caché aparte que NO se borra al
+// Pictogramas de ARASAAC de las tarjetas de inicio (carpeta pictos/, algo más de 1 MB, con las del paquete de palabras básicas): caché aparte que NO se borra al
 // cambiar VERSION. Se guardan al instalar (si alguno falla, la instalación sigue) para poder pasar a ellos sin internet.
 // Si cambian los archivos de pictos/, sube este número.
 const PICTO_CACHE = "tp-pictos-1";
-const PICTOS = [2248,2259,2272,2276,2326,2334,2335,2367,2369,2383,2430,2439,2458,2467,2494,2503,2733,2777,2803,2806,2826,2859,3002,3082,3116,3142,3428,3429,4550,4570,4610,4746,4967,5441,5470,5526,5584,5590,5601,5896,6009,6156,6952,7195,7272,7273,8109,8128,8163,8331,8653,10170,11696,12264,12293,16827,26913,26915,28099,28429,28753,28757,28765,28769,28773,28777,31146,31744,31758,31795,31884,31896,31923,31925,31937,31939,32170,32298,35583,35809,36145,37163,38207,38890,38891,38907,38930,38932,39267,39641].map(id => "pictos/" + id + ".webp");
+const PICTOS = [2248,2259,2272,2276,2326,2334,2335,2367,2369,2383,2430,2439,2458,2467,2474,2494,2503,2733,2777,2803,2806,2826,2859,3002,3082,3116,3142,3428,3429,4550,4570,4610,4658,4716,4746,4967,5355,5382,5388,5439,5441,5470,5475,5526,5584,5590,5596,5601,5896,6009,6156,6952,6989,7095,7195,7272,7273,7764,8109,8128,8163,8331,8653,10170,10276,11696,11751,12264,12293,16827,17054,22620,24825,24976,26913,26915,28099,28429,28431,28753,28757,28765,28769,28773,28777,31146,31744,31758,31795,31801,31807,31884,31896,31923,31925,31937,31939,32170,32298,32669,32747,32749,35583,35809,36145,37163,38207,38890,38891,38907,38930,38932,39267,39641].map(id => "pictos/" + id + ".webp");
 // Imprescindibles: si falla uno, la instalación falla (mejor que una app a medias).
 const CORE = [
   "./", "index.html", "TalkPics.html", "manifest.webmanifest",
