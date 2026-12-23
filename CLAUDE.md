@@ -45,6 +45,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 ## Estado a 23 dic 2026
 
+- **v58** (PR en borrador): ajuste «👆 No abrir la tarjeta en grande» (`stripStay`, apagado por defecto, debajo del largo de la frase): al formar frases la tarjeta se oye y se suma sin abrirse. Traducción automática. La v57 es el pack de palabras básicas (PR #74): si #74 se fusiona después de este, hay que subirle el número.
 - **v55** (PR en borrador): el almacenamiento persistente ya no se pide al abrir (Firefox enseñaba su aviso encima de la bienvenida), sino al guardar la primera foto o grabación; quien ya tenía fotos, al entrar en modo editor. La web de presentación ya no lo pide.
 - **v54** (PR #71, publicada el 23 dic): ARASAAC también para las familias que ya usaban la app y pictogramas sin recortar (ver abajo).
 - **v53** (23 dic): el aviso de «Guardar» se conserva al cerrar la app (clave `dirty` de IndexedDB) y lo apaga también la copia .json; una grabación cancelada ya no pasa a otra tarjeta; borrar tarjeta pide dos toques; varias fotos van a la categoría abierta; una copia .json manipulada no ejecuta código. La prueba smoke comprueba estas cinco acciones.
