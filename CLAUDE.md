@@ -45,6 +45,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 ## Estado a 23 dic 2026
 
+- **v54** (PR en borrador): ARASAAC también para las familias que ya usaban la app y pictogramas sin recortar (ver abajo).
 - **v53** (23 dic): el aviso de «Guardar» se conserva al cerrar la app (clave `dirty` de IndexedDB) y lo apaga también la copia .json; una grabación cancelada ya no pasa a otra tarjeta; borrar tarjeta pide dos toques; varias fotos van a la categoría abierta; una copia .json manipulada no ejecuta código. La prueba smoke comprueba estas cinco acciones.
 - v52 (PR #69): leer la frase de corrido y voz hasta 1.8. v51 (PR #68): nepalí «वर्ग».
 - v50 (PR #66, 16 dic): revisión con DeepSeek de zh-hans, zh-hant, ja y ko (tratamiento coherente, sin «他»/«あなた», un solo término para pictograma, palabras de Taiwán). Antes, v49 (PR #64): pictogramas ARASAAC en las tarjetas iniciales (ver abajo). Antes, v48 (PR #62): cabecera del editor sin scroll lateral a 320-375 px, titular turco, árabe «ذوي التوحّد».
@@ -54,7 +55,8 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 ## ARASAAC en las tarjetas iniciales (v49, publicada)
 
 - Instalaciones nuevas: pictogramas ARASAAC por defecto, empaquetados en `pictos/<id>.webp` (90 archivos, 400 px, unos 860 KB), precacheados por `sw.js` en su propia caché `tp-pictos-1`: funciona sin conexión.
-- Familias actuales sin cambio automático: Ajustes → "🖼️ Dibujos de las tarjetas de inicio" para pasar a ARASAAC o volver a emojis. Nunca toca fotos ni tarjetas renombradas o cambiadas por la familia.
+- Desde **v54** (23 dic, pedido por él) también las familias que ya usaban la app pasan a ARASAAC al actualizar (migración `pictoV54`), salvo quien eligió «Volver a los emojis» (`pictoStyle:"emoji"`). Nunca toca fotos ni tarjetas renombradas o cambiadas. En modo editor sale un aviso (`#picWarn`, `pictoNote`) con «Volver a los emojis» en un toque; también en Ajustes → "🖼️ Dibujos de las tarjetas de inicio", y la copia de antes de actualizar lo deshace todo.
+- v54: los pictogramas (`p.arasaac`) se ven enteros en la tarjeta (`.img.pict`, `contain` sobre blanco); las fotos siguen llenando (`cover`).
 - `PICTO_IDS` (nombre en castellano → id) en `TalkPics.html`. La escala de dolor (4 tarjetas de salud) se queda con emoji.
 - Atribución: las tarjetas convertidas llevan `arasaac:true` (impresión y OBZ), más `pictos/LICENSE.txt`.
 - Detalle técnico completo en `docs/NOTAS-TECNICAS.md`. Sin probar en móvil real ni con lector de pantalla.
