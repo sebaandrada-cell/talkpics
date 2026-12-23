@@ -45,7 +45,8 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 ## Estado a 23 dic 2026
 
-- **v57** (PR en borrador): pack opcional de 24 palabras básicas («yo», «mira», «dame»…), con ARASAAC. Botón en Ajustes, apagado hasta que se pulsa, y botón para quitarlo. Traducción automática en 22 idiomas, avisada en Ajustes (`coreMt`); si una persona nativa revisa un idioma, dejar su `coreMt` en "". No está hecho con logopedas: no decirlo. Pendiente: que él valide palabras y pictogramas.
+- **v58** (PR en borrador): ajuste «👆 No abrir la tarjeta en grande» (`stripStay`, apagado por defecto, debajo del largo de la frase): al formar frases la tarjeta se oye y se suma sin abrirse. Traducción automática.
+- **v57** (PR #74, publicada el 23 dic): pack opcional de 24 palabras básicas («yo», «mira», «dame»…), con ARASAAC. Botón en Ajustes, apagado hasta que se pulsa, y botón para quitarlo. Traducción automática en 22 idiomas, avisada en Ajustes (`coreMt`); si una persona nativa revisa un idioma, dejar su `coreMt` en "". No está hecho con logopedas: no decirlo.
 - **v55** (PR #72, publicada el 23 dic): el almacenamiento persistente ya no se pide al abrir (Firefox enseñaba su aviso encima de la bienvenida), sino al guardar la primera foto o grabación; quien ya tenía fotos, al entrar en modo editor. La web de presentación ya no lo pide.
 - **v54** (PR #71, publicada el 23 dic): ARASAAC también para las familias que ya usaban la app y pictogramas sin recortar (ver abajo).
 - **v53** (23 dic): el aviso de «Guardar» se conserva al cerrar la app (clave `dirty` de IndexedDB) y lo apaga también la copia .json; una grabación cancelada ya no pasa a otra tarjeta; borrar tarjeta pide dos toques; varias fotos van a la categoría abierta; una copia .json manipulada no ejecuta código. La prueba smoke comprueba estas cinco acciones.

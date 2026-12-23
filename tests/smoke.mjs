@@ -236,6 +236,27 @@ await check("index.html?lang=es#storage", "es", async page => {
   ok(await asked(page) === 0, "the landing page asks for storage");
 });
 
+// Sentences without the big picture (v58): off by default, and then one tap per card is enough.
+await action("sentence-stay", async page => {
+  await page.evaluate(() => { document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")); state.mode = "child"; state.settings.strip = true; applyBodyClasses(); renderBoard(); renderStrip(); });
+  const cards = page.locator("#grid .pcard .img"), zoom = () => page.evaluate(() => document.querySelector("#zoom").classList.contains("show")), strip = () => page.evaluate(() => state.strip.length);
+  await cards.nth(0).click(); ok(await zoom() && await strip() === 1, "with the setting off, a card no longer opens large");
+  await page.click("#closeZoom"); await page.click("#clearStrip");
+  await page.evaluate(() => { state.mode = "care"; applyBodyClasses(); renderBoard(); });
+  await page.click("#setBtn"); await page.click("#swStay"); await page.click("#setClose");
+  await page.evaluate(() => { state.mode = "child"; applyBodyClasses(); renderBoard(); window.said = []; sayCard = p => said.push(p.name); });
+  for (let i = 0; i < 6; i++) await cards.nth(i).click({ timeout: 2000 });
+  ok(!(await zoom()) && await strip() === 6, "cards still open large or are not added to the sentence");
+  ok(await page.evaluate(() => said.join() === state.strip.map(p => p.name).join()), "each card is not said once when tapped");
+  ok(await page.evaluate(() => { const b = document.querySelector("#stripItems").getBoundingClientRect(), c = document.querySelector("#stripItems").children[5].getBoundingClientRect(); return c.left >= b.left - 1 && c.right <= b.right + 1; }), "the last card added is out of sight in the strip");
+  await page.locator("#stripItems .thumb").nth(5).click(); ok(await zoom(), "a card in the sentence does not open large");
+  await page.click("#closeZoom");
+  await page.evaluate(() => { state.settings.strip = false; applyBodyClasses(); });
+  await cards.nth(0).click(); ok(await zoom(), "with sentences off, cards do not open large");
+  const miss = await page.evaluate(() => LANG_CODES.flatMap(l => Object.keys(STAY_STR.es).filter(k => !(STAY_STR[l] || {})[k]).map(k => l + ":" + k)));
+  ok(!miss.length, `missing texts: ${miss.join(", ")}`);
+});
+
 // Core words pack (v57): optional, only adds, works from the bundled pictograms and can be taken out again.
 await action("core-words", async page => {
   const snap = () => page.evaluate(() => JSON.stringify([state.cats.filter(c => c.id !== "basicas"), state.pics.filter(p => p.pack !== "basicas")]));
