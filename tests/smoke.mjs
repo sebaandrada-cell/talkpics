@@ -87,6 +87,24 @@ for (const lang of LANGS) {
   });
 }
 
+// Guide for families: Spanish or English text, pictures present, and every card it mentions exists in the app with that name.
+for (const [lang, shown] of [["es","es"],["en","en"],["fr","en"]]) {
+  await check(`guia.html?lang=${lang}`, shown, async page => {
+    const r = await page.evaluate(() => ({
+      visible: [...document.querySelectorAll("article")].filter(a => !a.hidden).map(a => a.id).join(),
+      broken: [...document.querySelectorAll("article:not([hidden]) img")].filter(i => !i.naturalWidth).length,
+      cards: [...document.querySelectorAll("article:not([hidden]) .tile")].map(t => t.textContent.trim()) }));
+    if (r.visible !== shown) throw new Error(`shows "${r.visible}", not ${shown}`);
+    if (r.broken) throw new Error(`${r.broken} pictures do not load`);
+    await noSideScroll(page, "guide");
+    await page.goto(`${base}TalkPics.html?lang=${shown}`, { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector("#grid")?.childElementCount > 0, null, { timeout: 10000 });
+    const names = await page.evaluate(() => state.pics.map(p => dispName(p)));
+    const missing = r.cards.filter(c => !names.includes(c));
+    if (!r.cards.length || missing.length) throw new Error(`cards not in the app: ${missing}`);
+  });
+}
+
 // Editor actions (v53). Opening the pages did not catch these: each one lost or mixed up a family's cards.
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 const ok = (cond, what) => { if (!cond) throw new Error(what); };
