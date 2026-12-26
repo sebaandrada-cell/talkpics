@@ -282,6 +282,41 @@ await action("core-words", async page => {
   await page.click("#setClose"); await press("#coreDel"); await page.click("#coreDel"); await page.waitForTimeout(300);
   ok(await count(page) === n && await snap() === before && !(await page.evaluate(() => state.cats.some(c => c.id === "basicas"))), "removing the pack does not leave everything as it was");
 });
+// iPhone and iPad in the browser (v59): the advice to use the Home Screen icon, with a backup first when there is something to carry over.
+const asIPhone = ({ installed }) => {
+  Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" });
+  Object.defineProperty(navigator, "standalone", { get: () => installed });
+};
+await action("iphone-advice", async page => {
+  const shown = id => page.locator(id).isVisible();
+  ok(!(await shown("#iosWarn")), "the iPhone advice shows on other devices");
+  await page.addInitScript(asIPhone, { installed: false }); await reload(page);
+  await page.evaluate(() => document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")));
+  ok(!(await shown("#iosWarn")), "the iPhone advice shows in child mode");
+  await holdPadlock(page); ok(await shown("#iosWarn"), "no advice on an iPhone");
+  await page.click("#iosWarnGo");
+  ok(!(await shown("#iosBackup")) && !(await shown("#iosLast")), "a new install is told to make a backup");
+  await page.click("#iosClose"); await addPhoto(page); await page.click("#iosWarnGo");
+  ok(await shown("#iosLast") && (await page.textContent("#iosLast")).includes(await page.evaluate(() => t("restore"))), "no step to bring the cards over");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.click("#iosBackup")]);
+  ok(file.suggestedFilename().endsWith(".json"), "the button does not make a backup");
+  await page.waitForTimeout(200); await reload(page); await holdPadlock(page); await page.click("#iosWarnGo");
+  ok(await shown("#iosLast"), "after the backup, the step to bring the cards over is missing");
+  await page.keyboard.press("Escape"); ok(!(await shown("#iosScrim")), "Escape does not close the steps");
+  for (const l of LANGS) {
+    await page.evaluate(x => { state.settings.lang = x; applyLang(); }, l); await noSideScroll(page, "iPhone advice " + l);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click("#iosWarnClose"); await page.waitForTimeout(200); await reload(page); await holdPadlock(page);
+  ok(!(await shown("#iosWarn")), "the advice comes back after closing it");
+  const miss = await page.evaluate(() => LANG_CODES.flatMap(l => Object.keys(IOS_STR.es).filter(k => !(IOS_STR[l] || {})[k]).map(k => l + ":" + k).concat(IOS_STR[l].iosRestore.includes("{r}") ? [] : [l + ":{r}"])));
+  ok(!miss.length, `missing texts: ${miss.join(", ")}`);
+});
+await action("iphone-installed", async page => {
+  await page.addInitScript(asIPhone, { installed: true }); await reload(page); await holdPadlock(page);
+  ok(!(await page.locator("#iosWarn").isVisible()), "the advice shows inside the installed app");
+});
+
 // Every bundled pictogram the app can ask for must be in the service worker's list, or it is missing offline.
 {
   const sw = await readFile(join(ROOT, "sw.js"), "utf8"), app = await readFile(join(ROOT, "TalkPics.html"), "utf8");

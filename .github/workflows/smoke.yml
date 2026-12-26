@@ -1,6 +1,6 @@
 name: smoke
 
-# Opens the app and the landing page in the 17 languages with headless Chromium
+# Opens the app and the landing page in the 23 languages with headless Chromium
 # and fails if a page throws a JavaScript error or the board shows no cards.
 # Free on public repositories; nothing is deployed and no data leaves GitHub.
 on:
@@ -19,9 +19,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Install Playwright and Chromium
+      - name: Install Playwright, Chromium and WebKit
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Open every page
         run: node tests/smoke.mjs
+      - name: iPhone and iPad sizes in WebKit, the engine of Safari
+        run: node tests/webkit.mjs
