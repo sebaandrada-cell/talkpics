@@ -79,13 +79,14 @@
   /* Aviso de "sin voz en este idioma", encima del tablero */
   #voiceWarn{flex:none; display:flex; align-items:center; gap:8px; margin:8px 12px 0; padding:6px 6px 6px 12px; background:#fff4ef; border:1.5px solid #a5432f; border-radius:14px; color:#6e2a1b; font-size:14px; line-height:1.4;}
   #voiceWarn span{flex:1; min-width:0;}
-  #updWarn, #picWarn{flex:none; display:flex; align-items:center; gap:8px; margin:8px 12px 0; padding:6px 6px 6px 12px; background:#eef6f0; border:1.5px solid #2e6b45; border-radius:14px; color:#1d4a2f; font-size:14px; line-height:1.4;}
-  #updWarn span, #picWarn span{flex:1; min-width:0;}
-  #updWarnGo, #picWarnGo{flex:none; min-height:44px; padding:0 14px; border:0; border-radius:12px; background:#2e6b45; color:#fff; font-size:14px; font-weight:700; cursor:pointer;}
-  #updWarnClose, #picWarnClose{flex:none; width:44px; height:44px; border:0; border-radius:12px; background:transparent; color:#1d4a2f; font-size:20px; font-weight:700; cursor:pointer;}
-  body:not(.care) #updWarn, body:not(.care) #picWarn{display:none !important;}
+  #updWarn, #picWarn, #iosWarn{flex:none; display:flex; align-items:center; gap:8px; margin:8px 12px 0; padding:6px 6px 6px 12px; background:#eef6f0; border:1.5px solid #2e6b45; border-radius:14px; color:#1d4a2f; font-size:14px; line-height:1.4;}
+  #updWarn span, #picWarn span, #iosWarn span{flex:1; min-width:0;}
+  #updWarnGo, #picWarnGo, #iosWarnGo{flex:none; min-height:44px; padding:0 14px; border:0; border-radius:12px; background:#2e6b45; color:#fff; font-size:14px; font-weight:700; cursor:pointer;}
+  #updWarnClose, #picWarnClose, #iosWarnClose{flex:none; width:44px; height:44px; border:0; border-radius:12px; background:transparent; color:#1d4a2f; font-size:20px; font-weight:700; cursor:pointer;}
+  body:not(.care) #updWarn, body:not(.care) #picWarn, body:not(.care) #iosWarn{display:none !important;}
   #newsList .newsVer{margin:14px 0 6px; font-size:17px;}
   #newsList .newsVer:first-child{margin-top:4px;}
+  #iosSteps{margin:14px 0; padding-inline-start:22px; line-height:1.45;} #iosSteps li{margin:0 0 8px;}
   #newsList .newsUl{margin:0 0 6px; padding-inline-start:22px; line-height:1.45;}
   #newsList .newsUl li{margin:0 0 6px;}
   #voiceWarnClose{flex:none; width:44px; height:44px; border:0; border-radius:12px; background:transparent; color:#6e2a1b; font-size:20px; font-weight:700; cursor:pointer;}
@@ -374,9 +375,9 @@
   body.hc #voiceNone{color:#ff8a70 !important;}
   body.hc #voiceWarn{background:#000; color:#fff; border-color:#ff8a70;}
   body.hc #voiceWarnClose{color:#ffd400;}
-  body.hc #updWarn, body.hc #picWarn{background:#000; color:#fff; border-color:#ffd400;}
-  body.hc #updWarnGo, body.hc #picWarnGo{background:#ffd400; color:#000;}
-  body.hc #updWarnClose, body.hc #picWarnClose{color:#ffd400;}
+  body.hc #updWarn, body.hc #picWarn, body.hc #iosWarn{background:#000; color:#fff; border-color:#ffd400;}
+  body.hc #updWarnGo, body.hc #picWarnGo, body.hc #iosWarnGo{background:#ffd400; color:#000;}
+  body.hc #updWarnClose, body.hc #picWarnClose, body.hc #iosWarnClose{color:#ffd400;}
   body.hc .credits a, body.hc .araNote a{color:#ffd400;}
   body.hc button:focus-visible, body.hc .pcard:focus-visible, body.hc .cat:focus-visible, body.hc input:focus-visible, body.hc select:focus-visible, body.hc .sw:focus-visible{outline-color:#00e5ff;}
   /* Pasaporte de comunicación (2026-11-21) */
@@ -413,7 +414,7 @@
   /* ---- Derecha a izquierda (hebreo, árabe): espejo de lo que está colocado a izquierda/derecha ---- */
   [dir=rtl] .title{margin-right:0; margin-left:auto;}
   [dir=rtl] #voiceWarn{padding:6px 12px 6px 6px;}
-  [dir=rtl] #updWarn, [dir=rtl] #picWarn{padding:6px 12px 6px 6px;}
+  [dir=rtl] #updWarn, [dir=rtl] #picWarn, [dir=rtl] #iosWarn{padding:6px 12px 6px 6px;}
   [dir=rtl] .pcard .fav{left:auto; right:8px;}
   [dir=rtl] .pcard .edit{right:auto; left:8px;}
   @media (max-width:600px){ [dir=rtl] .pcard .fav{right:5px;} [dir=rtl] .pcard .edit{left:5px;} }
@@ -477,6 +478,13 @@
     <span data-i18n="picNote"></span>
     <button id="picWarnGo" data-i18n="picToEmoji"></button>
     <button id="picWarnClose" aria-label="Cerrar" data-i18n-aria="close"><span aria-hidden="true">✕</span></button>
+  </div>
+
+  <!-- v59: solo iPhone/iPad en el navegador y en modo editor: Safari puede borrar los datos; el icono de inicio los guarda aparte -->
+  <div id="iosWarn" class="hidden" role="status">
+    <span data-i18n="iosNote"></span>
+    <button id="iosWarnGo" data-i18n="iosGo"></button>
+    <button id="iosWarnClose" aria-label="Cerrar" data-i18n-aria="close"><span aria-hidden="true">✕</span></button>
   </div>
 
   <main><div class="grid" id="grid"></div><div class="empty hidden" id="empty"></div></main>
@@ -798,6 +806,16 @@
 </div>
 
 <!-- Novedades: se abre una vez al entrar en modo editor después de una actualización, y desde Ajustes -->
+<div class="scrim" id="iosScrim">
+  <div class="sheet">
+    <h2 tabindex="-1">📲 TalkPics · iPhone, iPad</h2>
+    <p style="line-height:1.45" data-i18n="iosWhy"></p>
+    <button class="bigbtn primary" id="iosBackup" data-i18n="backup"></button>
+    <ol id="iosSteps"><li data-i18n="iosShare"></li><li data-i18n="iosAdd"></li><li data-i18n="iosOpen"></li><li id="iosLast"></li></ol>
+    <button class="bigbtn ghost" id="iosClose" data-i18n="close"></button>
+  </div>
+</div>
+
 <div class="scrim" id="newsScrim">
   <div class="sheet">
     <h2 tabindex="-1" data-i18n="newsTitle">📰 Novedades</h2>
@@ -865,7 +883,7 @@
 const PRISTINE_HTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 /* ============ Almacenamiento local (IndexedDB, sin internet) ============ */
 /* Versión de la app: tiene que ser igual que VERSION en sw.js. Súbelos juntos en cada versión. */
-const APP_VER="talkpics-v58";
+const APP_VER="talkpics-v59";
 const verNum=v=>{ const m=/talkpics-v(\d+)/.exec(v||""); return m?+m[1]:0; };
 const DB_NAME="talkpics", STORE="kv";
 let db=null;
@@ -884,9 +902,10 @@ function dbDel(k){return new Promise((res)=>{ try{ const tx=db.transaction(STORE
 
 /* ============ Estado ============ */
 let state={pics:[], cats:[], settings:{}, curCat:null, mode:"child", strip:[]};
+let edited=false; // alguna vez se cambió algo en este dispositivo (aunque ya haya copia)
 let dirty=false; // hay fotos/cambios sin exportar a un archivo
 // Se guarda en el dispositivo (clave "dirty"): el aviso sigue ahí al cerrar y volver a abrir, hasta que se haga una copia.
-function markDirty(){ dirty=true; updateShareBadge(); dbPut("dirty",true); }
+function markDirty(){ dirty=edited=true; updateShareBadge(); dbPut("dirty",true); }
 function clearDirty(){ dirty=false; updateShareBadge(); dbPut("dirty",false); }
 function updateShareBadge(){
   const b=document.getElementById("shareBar"); if(!b) return;
@@ -1149,7 +1168,7 @@ function fillEnNames(){
 }
 async function load(){
   state.pics=await dbGet("pics"); state.cats=await dbGet("cats"); state.settings=await dbGet("settings");
-  dirty=!!(await dbGet("dirty"));
+  { const d=await dbGet("dirty"); dirty=!!d; edited=d!=null; }
   /* Copia antes de actualizar (2026-11-27): la primera vez que abre una versión nueva, y ANTES de cualquier
      migración, guarda en este dispositivo una copia de lo que había (clave "preUpdate"; la fecha y las versiones
      van aparte en "preUpdateMeta", para no leer las fotos solo para mostrarlas). Solo hay una: cada versión
@@ -1698,6 +1717,9 @@ Object.keys(STAY_STR).forEach(l=>{ I18N[l]=Object.assign(I18N[l]||{}, STAY_STR[l
 /* Confirmar al borrar una tarjeta (v53): el mismo texto ya traducido de "Borrar esta copia"; en ucraniano, sin el pronombre femenino. */
 Object.keys(I18N).forEach(l=>{ if(I18N[l].snapDelSure) I18N[l].delPicSure=I18N[l].snapDelSure; });
 I18N.uk.delPicSure="Торкніться ще раз, щоб видалити";
+/* Aviso de iPhone y iPad (v59): 23 idiomas, traducción automática; los pasos de Compartir y Añadir son los de la web. */
+const IOS_STR={"es":{"iosNote":"En iPhone y iPad, lo más seguro es usar TalkPics desde un icono en la pantalla de inicio.","iosGo":"Ver cómo","iosWhy":"Safari puede borrar las fotos y grabaciones de una web que pasa días sin abrirse. El icono guarda sus datos aparte: lo que ya tienes aquí no pasa solo, hay que llevarlo con una copia.","iosOpen":"Abre TalkPics desde el icono nuevo.","iosRestore":"Allí, mantén pulsado 🔒, entra en ⚙️, toca «{r}» y elige la copia.","iosShare":"Pulsa Compartir (el cuadrado con la flecha ↑).","iosAdd":"Elige Añadir a pantalla de inicio y pulsa Añadir."},"en":{"iosNote":"On iPhone and iPad, it is safest to use TalkPics from an icon on the Home Screen.","iosGo":"Show me how","iosWhy":"Safari can delete the photos and recordings of a website that is not opened for days. The icon keeps its data separately: what you already have here does not move by itself, you need to bring it with a backup.","iosOpen":"Open TalkPics from the new icon.","iosRestore":"There, hold 🔒, open ⚙️, tap “{r}” and choose the backup.","iosShare":"Tap Share (the square with the ↑ arrow).","iosAdd":"Choose Add to Home Screen and tap Add."},"ca":{"iosNote":"A l'iPhone i l'iPad, el més segur és fer servir TalkPics des d'una icona a la pantalla d'inici.","iosGo":"Com es fa","iosWhy":"Safari pot esborrar les fotos i gravacions d'un web que passa dies sense obrir-se. La icona guarda les dades a part: el que ja tens aquí no hi passa sol, cal portar-ho amb una còpia.","iosOpen":"Obre TalkPics des de la icona nova.","iosRestore":"Allà, mantén premut 🔒, entra a ⚙️, toca «{r}» i tria la còpia.","iosShare":"Prem Compartir (el quadrat amb la fletxa ↑).","iosAdd":"Tria Afegeix a la pantalla d'inici i prem Afegeix."},"fr":{"iosNote":"Sur iPhone et iPad, le plus sûr est d'utiliser TalkPics depuis une icône sur l'écran d'accueil.","iosGo":"Voir comment","iosWhy":"Safari peut effacer les photos et les enregistrements d'un site qui n'est pas ouvert pendant plusieurs jours. L'icône garde ses données à part : ce que vous avez déjà ici n'y passe pas tout seul, il faut l'apporter avec une copie.","iosOpen":"Ouvrez TalkPics depuis la nouvelle icône.","iosRestore":"Là, maintenez 🔒, ouvrez ⚙️, touchez « {r} » et choisissez la copie.","iosShare":"Touchez Partager (le carré avec la flèche ↑).","iosAdd":"Choisissez Sur l'écran d'accueil puis touchez Ajouter."},"it":{"iosNote":"Su iPhone e iPad è più sicuro usare TalkPics da un'icona nella schermata Home.","iosGo":"Come si fa","iosWhy":"Safari può cancellare le foto e le registrazioni di un sito che non viene aperto per giorni. L'icona salva i dati a parte: quello che hai già qui non si sposta da solo, va portato con una copia.","iosOpen":"Apri TalkPics dalla nuova icona.","iosRestore":"Lì, tieni premuto 🔒, apri ⚙️, tocca «{r}» e scegli la copia.","iosShare":"Tocca Condividi (il quadrato con la freccia ↑).","iosAdd":"Scegli Aggiungi alla schermata Home e tocca Aggiungi."},"pt":{"iosNote":"No iPhone e no iPad, o mais seguro é usar o TalkPics por um ícone na Tela de Início.","iosGo":"Ver como","iosWhy":"O Safari pode apagar as fotos e gravações de um site que fica dias sem ser aberto. O ícone guarda os dados separadamente: o que você já tem aqui não passa sozinho, é preciso levar com uma cópia.","iosOpen":"Abra o TalkPics pelo novo ícone.","iosRestore":"Lá, segure 🔒, entre em ⚙️, toque em “{r}” e escolha a cópia.","iosShare":"Toque em Compartilhar (o quadrado com a seta ↑).","iosAdd":"Escolha Adicionar à Tela de Início e toque em Adicionar."},"de":{"iosNote":"Auf iPhone und iPad ist es am sichersten, TalkPics über ein Symbol auf dem Home-Bildschirm zu benutzen.","iosGo":"So geht's","iosWhy":"Safari kann Fotos und Aufnahmen einer Website löschen, die tagelang nicht geöffnet wird. Das Symbol speichert seine Daten getrennt: Was du hier schon hast, wandert nicht von selbst mit, du musst es mit einer Sicherung übertragen.","iosOpen":"Öffne TalkPics über das neue Symbol.","iosRestore":"Halte dort 🔒 gedrückt, öffne ⚙️, tippe auf „{r}“ und wähle die Sicherung.","iosShare":"Tippe auf Teilen (das Quadrat mit dem Pfeil ↑).","iosAdd":"Wähle Zum Home-Bildschirm und tippe auf Hinzufügen."},"lv":{"iosNote":"iPhone un iPad ierīcēs drošāk ir lietot TalkPics no ikonas sākuma ekrānā.","iosGo":"Kā to izdarīt","iosWhy":"Safari var izdzēst fotogrāfijas un ierakstus vietnei, kas vairākas dienas nav atvērta. Ikona glabā datus atsevišķi: tas, kas jau ir šeit, pats nepārceļas, tas jāpārnes ar kopiju.","iosOpen":"Atveriet TalkPics no jaunās ikonas.","iosRestore":"Tur turiet nospiestu 🔒, atveriet ⚙️, pieskarieties “{r}” un izvēlieties kopiju.","iosShare":"Pieskarieties Kopīgot (kvadrāts ar bultiņu ↑).","iosAdd":"Izvēlieties Pievienot sākuma ekrānam un pieskarieties Pievienot."},"uk":{"iosNote":"На iPhone та iPad найбезпечніше користуватися TalkPics через іконку на початковому екрані.","iosGo":"Як це зробити","iosWhy":"Safari може видалити фото й записи сайту, який кілька днів не відкривали. Іконка зберігає дані окремо: те, що вже є тут, саме не перенесеться, його треба перенести за допомогою копії.","iosOpen":"Відкрийте TalkPics з нової іконки.","iosRestore":"Там утримуйте 🔒, відкрийте ⚙️, торкніться «{r}» і виберіть копію.","iosShare":"Торкніться Поділитися (квадрат зі стрілкою ↑).","iosAdd":"Виберіть На початковий екран і торкніться «Додати»."},"ru":{"iosNote":"На iPhone и iPad надёжнее всего пользоваться TalkPics через иконку на экране «Домой».","iosGo":"Как это сделать","iosWhy":"Safari может удалить фото и записи сайта, который несколько дней не открывали. Иконка хранит данные отдельно: то, что уже есть здесь, само не перейдёт, его нужно перенести с помощью копии.","iosOpen":"Откройте TalkPics с новой иконки.","iosRestore":"Там удерживайте 🔒, откройте ⚙️, нажмите «{r}» и выберите копию.","iosShare":"Нажмите Поделиться (квадрат со стрелкой ↑).","iosAdd":"Выберите На экран «Домой» и нажмите «Добавить»."},"ne":{"iosNote":"iPhone र iPad मा होम स्क्रिनको आइकनबाट TalkPics चलाउनु सबैभन्दा सुरक्षित हुन्छ।","iosGo":"कसरी गर्ने","iosWhy":"धेरै दिन नखोलिएको वेबसाइटका फोटो र रेकर्डिङ Safari ले मेटाउन सक्छ। आइकनले आफ्नो डाटा छुट्टै राख्छ: यहाँ भएका कुरा आफैँ सर्दैनन्, ब्याकअपबाट लैजानुपर्छ।","iosOpen":"नयाँ आइकनबाट TalkPics खोल्नुहोस्।","iosRestore":"त्यहाँ 🔒 थिचिराख्नुहोस्, ⚙️ खोल्नुहोस्, «{r}» थिच्नुहोस् र ब्याकअप छान्नुहोस्।","iosShare":"Share (↑ तीर भएको वर्ग) थिच्नुहोस्।","iosAdd":"Add to Home Screen छानेर Add थिच्नुहोस्।"},"he":{"iosNote":"ב-iPhone וב-iPad הכי בטוח להשתמש ב-TalkPics דרך סמל במסך הבית.","iosGo":"איך עושים את זה","iosWhy":"Safari עלול למחוק תמונות והקלטות של אתר שלא נפתח במשך ימים. הסמל שומר את הנתונים בנפרד: מה שכבר יש כאן לא עובר לבד, צריך להעביר אותו עם גיבוי.","iosOpen":"פותחים את TalkPics מהסמל החדש.","iosRestore":"שם לוחצים לחיצה ארוכה על 🔒, נכנסים ל-⚙️, נוגעים ב\"{r}\" ובוחרים את הגיבוי.","iosShare":"נוגעים בשיתוף (הריבוע עם החץ ↑).","iosAdd":"בוחרים הוספה למסך הבית ונוגעים בהוספה."},"ar":{"iosNote":"على iPhone وiPad، الأكثر أمانًا هو استخدام TalkPics من أيقونة على الشاشة الرئيسية.","iosGo":"كيف أفعل ذلك","iosWhy":"قد يحذف Safari صور وتسجيلات موقع لم يُفتح منذ أيام. تحفظ الأيقونة بياناتها على حدة: ما لديك هنا لا ينتقل وحده، بل يجب نقله بنسخة احتياطية.","iosOpen":"افتح TalkPics من الأيقونة الجديدة.","iosRestore":"هناك، اضغط مطولًا على 🔒، وافتح ⚙️، والمس «{r}» واختر النسخة.","iosShare":"المس مشاركة (المربع الذي فيه السهم ↑).","iosAdd":"اختر إضافة إلى الشاشة الرئيسية ثم المس إضافة."},"zh-hans":{"iosNote":"在 iPhone 和 iPad 上，从主屏幕图标打开 TalkPics 最安全。","iosGo":"查看方法","iosWhy":"如果一个网站好几天没有打开，Safari 可能会删除其中的照片和录音。图标的数据是分开保存的：这里已有的内容不会自动过去，需要用备份带过去。","iosOpen":"从新图标打开 TalkPics。","iosRestore":"在那里按住 🔒，进入 ⚙️，点“{r}”，然后选择备份文件。","iosShare":"点分享（带 ↑ 箭头的方框）。","iosAdd":"选择添加到主屏幕，然后点添加。"},"zh-hant":{"iosNote":"在 iPhone 和 iPad 上，從主畫面圖示開啟 TalkPics 最安全。","iosGo":"查看方法","iosWhy":"如果一個網站好幾天沒有開啟，Safari 可能會刪除其中的照片和錄音。圖示的資料是分開儲存的：這裡已有的內容不會自動過去，需要用備份帶過去。","iosOpen":"從新圖示開啟 TalkPics。","iosRestore":"在那裡按住 🔒，進入 ⚙️，點「{r}」，然後選擇備份檔案。","iosShare":"點選分享（有 ↑ 箭頭的方框）。","iosAdd":"選擇加入主畫面，再點「新增」。"},"ja":{"iosNote":"iPhone と iPad では、ホーム画面のアイコンから TalkPics を使うのがいちばん安全です。","iosGo":"やり方を見る","iosWhy":"何日も開いていないサイトの写真や録音は、Safari が削除することがあります。アイコンはデータを別に保存します。ここにあるものは自動では移らないので、バックアップで移してください。","iosOpen":"新しいアイコンから TalkPics を開きます。","iosRestore":"そこで 🔒 を長押しして ⚙️ を開き、「{r}」をタッチしてバックアップを選びます。","iosShare":"共有（↑ 矢印のついた四角）をタッチします。","iosAdd":"ホーム画面に追加を選び、「追加」をタッチします。"},"ko":{"iosNote":"iPhone과 iPad에서는 홈 화면 아이콘으로 TalkPics를 쓰는 것이 가장 안전해요.","iosGo":"방법 보기","iosWhy":"며칠 동안 열지 않은 웹사이트의 사진과 녹음은 Safari가 지울 수 있어요. 아이콘은 데이터를 따로 저장해요. 여기 있는 것은 저절로 옮겨지지 않으니 백업으로 옮겨야 해요.","iosOpen":"새 아이콘으로 TalkPics를 열어요.","iosRestore":"거기서 🔒을 길게 누르고 ⚙️로 들어가 ‘{r}’를 누른 다음 백업을 골라요.","iosShare":"공유를 눌러요 (↑ 화살표가 있는 네모).","iosAdd":"홈 화면에 추가를 고르고 추가를 눌러요."},"hi":{"iosNote":"iPhone और iPad पर TalkPics को होम स्क्रीन के आइकन से चलाना सबसे सुरक्षित है।","iosGo":"तरीका देखें","iosWhy":"जो वेबसाइट कई दिन नहीं खुलती, Safari उसकी फ़ोटो और रिकॉर्डिंग मिटा सकता है। आइकन अपना डेटा अलग रखता है: जो यहाँ पहले से है वह अपने आप नहीं जाता, उसे बैकअप से ले जाना होता है।","iosOpen":"नए आइकन से TalkPics खोलें।","iosRestore":"वहाँ 🔒 दबाए रखें, ⚙️ खोलें, “{r}” छुएँ और बैकअप चुनें।","iosShare":"Share छुएँ (↑ तीर वाला चौकोर)।","iosAdd":"Add to Home Screen चुनें और Add छुएँ।"},"bn":{"iosNote":"iPhone ও iPad-এ হোম স্ক্রিনের আইকন থেকে TalkPics ব্যবহার করাই সবচেয়ে নিরাপদ।","iosGo":"কীভাবে করবেন","iosWhy":"যে ওয়েবসাইট অনেক দিন খোলা হয় না, Safari তার ছবি ও রেকর্ডিং মুছে দিতে পারে। আইকন তার ডেটা আলাদা রাখে: এখানে যা আছে তা নিজে থেকে যায় না, ব্যাকআপ দিয়ে নিতে হয়।","iosOpen":"নতুন আইকন থেকে TalkPics খুলুন।","iosRestore":"সেখানে 🔒 চেপে ধরে রাখুন, ⚙️ খুলুন, “{r}” ছুঁয়ে ব্যাকআপটি বেছে নিন।","iosShare":"Share ছুঁয়ে দিন (↑ তীরওয়ালা চৌকো)।","iosAdd":"Add to Home Screen বেছে নিয়ে Add ছুঁয়ে দিন।"},"id":{"iosNote":"Di iPhone dan iPad, paling aman memakai TalkPics dari ikon di Layar Utama.","iosGo":"Lihat caranya","iosWhy":"Safari bisa menghapus foto dan rekaman dari situs yang berhari-hari tidak dibuka. Ikon menyimpan datanya terpisah: yang sudah ada di sini tidak pindah sendiri, harus dibawa dengan cadangan.","iosOpen":"Buka TalkPics dari ikon baru.","iosRestore":"Di sana, tahan 🔒, buka ⚙️, ketuk “{r}”, lalu pilih cadangannya.","iosShare":"Ketuk Bagikan (kotak dengan panah ↑).","iosAdd":"Pilih Tambah ke Layar Utama lalu ketuk Tambah."},"ur":{"iosNote":"iPhone اور iPad پر TalkPics کو ہوم اسکرین کے آئیکن سے چلانا سب سے محفوظ ہے۔","iosGo":"طریقہ دیکھیں","iosWhy":"جو ویب سائٹ کئی دن نہ کھلے، Safari اس کی تصویریں اور ریکارڈنگز حذف کر سکتا ہے۔ آئیکن اپنا ڈیٹا الگ رکھتا ہے: جو یہاں پہلے سے ہے وہ خود منتقل نہیں ہوتا، اسے بیک اپ سے لے جانا ہوتا ہے۔","iosOpen":"نئے آئیکن سے TalkPics کھولیں۔","iosRestore":"وہاں 🔒 دبائے رکھیں، ⚙️ کھولیں، «{r}» چھوئیں اور بیک اپ چنیں۔","iosShare":"Share چھوئیں (↑ تیر والا چوکور)۔","iosAdd":"Add to Home Screen چنیں اور Add چھوئیں۔"},"tr":{"iosNote":"iPhone ve iPad'de TalkPics'i Ana Ekran'daki bir simgeden kullanmak en güvenlisidir.","iosGo":"Nasıl yapılır","iosWhy":"Safari, günlerce açılmayan bir sitenin fotoğraflarını ve kayıtlarını silebilir. Simge verilerini ayrı saklar: burada olanlar kendiliğinden geçmez, yedekle taşımak gerekir.","iosOpen":"TalkPics'i yeni simgeden açın.","iosRestore":"Orada 🔒 simgesini basılı tutun, ⚙️ bölümüne girin, “{r}” düğmesine dokunun ve yedeği seçin.","iosShare":"Paylaş'a dokunun (↑ oklu kare).","iosAdd":"Ana Ekrana Ekle'yi seçin ve Ekle'ye dokunun."},"vi":{"iosNote":"Trên iPhone và iPad, dùng TalkPics từ biểu tượng trên màn hình chính là an toàn nhất.","iosGo":"Xem cách làm","iosWhy":"Safari có thể xóa ảnh và bản ghi âm của một trang web nhiều ngày không được mở. Biểu tượng lưu dữ liệu riêng: những gì đã có ở đây không tự chuyển sang, cần mang theo bằng bản sao lưu.","iosOpen":"Mở TalkPics từ biểu tượng mới.","iosRestore":"Ở đó, giữ 🔒, vào ⚙️, chạm “{r}” rồi chọn bản sao lưu.","iosShare":"Chạm Chia sẻ (ô vuông có mũi tên ↑).","iosAdd":"Chọn Thêm vào MH chính rồi chạm Thêm."}};
+Object.keys(IOS_STR).forEach(l=>{ I18N[l]=Object.assign(I18N[l]||{}, IOS_STR[l]); });
 function applyLang(){
   const L=lang();
   document.documentElement.lang=L;
@@ -1713,7 +1735,7 @@ function applyLang(){
   // Botón de idioma segmentado
   document.querySelectorAll("#langGrid .segbtn").forEach(b=>b.classList.toggle("on", b.dataset.lang===L));
   renderQuick(); buildAccessSelects(); renderSkins(); if($("#kbScrim").classList.contains("show")) renderKb();
-  a11yNames(); updateVoiceWarn(); if(typeof renderUpd==="function") renderUpd(); if(typeof renderPicWarn==="function") renderPicWarn(); fitHeader();
+  a11yNames(); updateVoiceWarn(); if(typeof renderUpd==="function") renderUpd(); if(typeof renderPicWarn==="function") renderPicWarn(); if(typeof renderIosWarn==="function") renderIosWarn(); fitHeader();
 }
 /* La cabecera no debe abrir scroll horizontal (en 320-375 px desbordaba en casi todos los idiomas en modo editor).
    Se prueba de menos a más recorte y se para en cuanto cabe. */
@@ -3136,6 +3158,20 @@ updQ("#picWarnClose").onclick=async()=>{ delete state.settings.pictoNote; render
 updQ("#setBtn") && updQ("#setBtn").addEventListener("click",renderPictoBox);
 renderPictoBox();
 
+/* ---- iPhone y iPad en el navegador (v59) ----
+   Safari puede borrar los datos de una web tras unos días sin abrirla. El icono de la pantalla de inicio guarda los suyos
+   APARTE (WebKit, bug 181849): quien ya tiene cosas aquí debe hacer una copia antes y restaurarla dentro del icono. */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+function inBrowserIOS(){ return isIOS && /^https?:$/.test(location.protocol) && navigator.standalone!==true
+  && !(window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches)); }
+function renderIosWarn(){ updQ("#iosWarn").classList.toggle("hidden", !inBrowserIOS() || !!(state.settings && state.settings.iosNoteOff)); }
+updQ("#iosWarnGo").onclick=()=>{ const own=edited||hasOwnMedia(), last=updQ("#iosLast");
+  updQ("#iosBackup").classList.toggle("hidden",!own); last.classList.toggle("hidden",!own); last.textContent=t("iosRestore").split("{r}").join(t("restore"));
+  updQ("#iosScrim").classList.add("show"); };
+updQ("#iosBackup").onclick=()=>updQ("#exportBtn").click();
+updQ("#iosClose").onclick=()=>updQ("#iosScrim").classList.remove("show");
+updQ("#iosWarnClose").onclick=async()=>{ state.settings.iosNoteOff=true; renderIosWarn(); await save(); };
+
 /* ============ Copia de antes de actualizar y fecha de las copias exportadas (2026-11-27) ============ */
 function fmtDate(ts){ const L=lang(), bcp=(LANG_BY[L]||LANG_BY.en).bcp;
   try{ return new Intl.DateTimeFormat(bcp,{dateStyle:"long"}).format(ts); }catch(e){ return new Date(ts).toLocaleDateString(); } }
@@ -3212,7 +3248,7 @@ renderUpd();
 (function(){
   const app=$("#app");
   const dialogs=[...document.querySelectorAll(".scrim"), $("#zoom")];
-  const ESC_BTN={addScrim:"#addCancel", camScrim:"#camCancel", arasaacScrim:"#araCancel", editScrim:"#editCancel",
+  const ESC_BTN={addScrim:"#addCancel", camScrim:"#camCancel", arasaacScrim:"#araCancel", editScrim:"#editCancel", iosScrim:"#iosClose",
     setScrim:"#setClose", exportScrim:"#expCancel", welcomeScrim:"#welcomeClose", schedScrim:"#schedClose", passScrim:"#passClose", newsScrim:"#newsClose"};
   const stack=[]; // diálogos abiertos, el último arriba
   const FOCUSABLE='button:not([disabled]):not(.hidden), [href], input:not([type=file]):not(.hidden):not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';

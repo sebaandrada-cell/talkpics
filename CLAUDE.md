@@ -27,6 +27,7 @@ Responde en español, directo y sin relleno. Distingue hecho comprobado de supos
 | `guia.html` | Guía para familias (modelar con las tarjetas), en español e inglés, enlazada desde «Cómo funciona» de la web. No revisada por logopedas: no decir lo contrario. Si cambia el nombre de una tarjeta o de un ajuste que cita, cambiarlo también aquí |
 | `sw.js` | Service worker. `VERSION` = versión publicada |
 | `tests/smoke.mjs` | Prueba smoke: 23 idiomas, 390×844 y 320 px, sin peticiones externas. Y acciones del editor (copia, grabar, borrar, varias fotos, restaurar, cuándo se pide el almacenamiento) |
+| `tests/webkit.mjs` | iPhone y iPad en WebKit, el motor de Safari (corre en el PR; no sustituye a un aparato real) |
 | `.github/workflows/` | `smoke.yml` (cada push/PR) y `gitleaks.yml` |
 | `bg/` | Quitar fondo de fotos en el dispositivo (ONNX + U²-Net, ~19,5 MB). No mover |
 | `video/` | Vídeo demo por idioma de la web |
@@ -44,9 +45,10 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 6. PR en borrador contra `TalkPics`. Él fusiona. Pages publica en 1-2 min; la CDN puede servir lo viejo unos 10 min.
 7. Comprobar el despliegue con la API: `gh api repos/sebaandrada-cell/talkpics/pages/builds/latest`.
 
-## Estado a 23 dic 2026
+## Estado a 26 dic 2026
 
-- **v58** (PR en borrador): ajuste «👆 No abrir la tarjeta en grande» (`stripStay`, apagado por defecto, debajo del largo de la frase): al formar frases la tarjeta se oye y se suma sin abrirse. Traducción automática.
+- **v59** (PR en borrador): en iPhone y iPad, dentro del navegador y solo en modo editor, aviso (`#iosWarn`) para usar el icono de la pantalla de inicio, con los pasos. Safari y el icono guardan los datos **por separado**: si la familia ya tiene cosas, primero copia .json y luego restaurar dentro del icono. Se cierra para siempre con ✕ (`iosNoteOff`). Traducción automática.
+- **v58** (PR #75, publicada el 23 dic): ajuste «👆 No abrir la tarjeta en grande» (`stripStay`, apagado por defecto, debajo del largo de la frase): al formar frases la tarjeta se oye y se suma sin abrirse. Traducción automática.
 - **v57** (PR #74, publicada el 23 dic): pack opcional de 24 palabras básicas («yo», «mira», «dame»…), con ARASAAC. Botón en Ajustes, apagado hasta que se pulsa, y botón para quitarlo. Traducción automática en 22 idiomas, avisada en Ajustes (`coreMt`); si una persona nativa revisa un idioma, dejar su `coreMt` en "". No está hecho con logopedas: no decirlo.
 - **v55** (PR #72, publicada el 23 dic): el almacenamiento persistente ya no se pide al abrir (Firefox enseñaba su aviso encima de la bienvenida), sino al guardar la primera foto o grabación; quien ya tenía fotos, al entrar en modo editor. La web de presentación ya no lo pide.
 - **v54** (PR #71, publicada el 23 dic): ARASAAC también para las familias que ya usaban la app y pictogramas sin recortar (ver abajo).
@@ -71,10 +73,10 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 ## Pendientes (cada uno con su siguiente paso)
 
 1. **ARASAAC en tarjetas**: publicado en v49. Falta probarlo en móvil real (va junto con el punto 2).
-2. **Probar en móvil/tablet real**: modo avión, botón "Buscar actualizaciones", TalkBack/VoiceOver. Siguiente: pedirle a él que lo pruebe con una lista corta de comprobaciones.
+2. **Probar en aparatos reales** (la v58 pasó el 26 dic en simulación: móviles, tablets, actualización desde v48, v52 y v53, sin conexión y axe sin fallos). Falta lo que no se simula: voz en iPhone, icono de inicio con copia y restaurar, y TalkBack/VoiceOver.
 3. **Google Play**: confirmar estado de la prueba cerrada y testers. Siguiente: preguntarle qué ve en Play Console.
 4. **Revisores nativos hi/bn/id/ur/tr/vi**: hojas enviadas el 7 dic. Siguiente: esperar; si alguien devuelve una hoja, aplicarla en un PR.
-5. **21 ramas viejas ya fusionadas**: borrarlas es decisión suya. Siguiente: preguntarle una vez.
+5. **Ramas viejas**: borradas en diciembre; quedan las de los últimos PR ya fusionados.
 6. **Assistive Tech News**: artículo aprobado pero su formulario daba error 503. Siguiente: reintentar el envío.
 7. **DM de Instagram** (119 cuentas en tandas de 15/día): los envía él, o Claude desde su Chrome si dice "envíalos".
 8. **Esperando respuesta** (no insistir antes de finales de enero): CRAIF (videollamada en inglés desde la semana del 4 ene), UIT/WSIS, Zero Project, 7 cartas de testimonio, AutismCare Nepal, AAC Language Library, OpenAAC.
