@@ -79,11 +79,11 @@
   /* Aviso de "sin voz en este idioma", encima del tablero */
   #voiceWarn{flex:none; display:flex; align-items:center; gap:8px; margin:8px 12px 0; padding:6px 6px 6px 12px; background:#fff4ef; border:1.5px solid #a5432f; border-radius:14px; color:#6e2a1b; font-size:14px; line-height:1.4;}
   #voiceWarn span{flex:1; min-width:0;}
-  #updWarn, #picWarn, #iosWarn{flex:none; display:flex; align-items:center; gap:8px; margin:8px 12px 0; padding:6px 6px 6px 12px; background:#eef6f0; border:1.5px solid #2e6b45; border-radius:14px; color:#1d4a2f; font-size:14px; line-height:1.4;}
-  #updWarn span, #picWarn span, #iosWarn span{flex:1; min-width:0;}
-  #updWarnGo, #picWarnGo, #iosWarnGo{flex:none; min-height:44px; padding:0 14px; border:0; border-radius:12px; background:#2e6b45; color:#fff; font-size:14px; font-weight:700; cursor:pointer;}
-  #updWarnClose, #picWarnClose, #iosWarnClose{flex:none; width:44px; height:44px; border:0; border-radius:12px; background:transparent; color:#1d4a2f; font-size:20px; font-weight:700; cursor:pointer;}
-  body:not(.care) #updWarn, body:not(.care) #picWarn, body:not(.care) #iosWarn{display:none !important;}
+  #updWarn, #picWarn, #catWarn, #iosWarn{flex:none; display:flex; align-items:center; gap:8px; margin:8px 12px 0; padding:6px 6px 6px 12px; background:#eef6f0; border:1.5px solid #2e6b45; border-radius:14px; color:#1d4a2f; font-size:14px; line-height:1.4;}
+  #updWarn span, #picWarn span, #catWarn span, #iosWarn span{flex:1; min-width:0;}
+  #updWarnGo, #picWarnGo, #catWarnGo, #iosWarnGo{flex:none; min-height:44px; padding:0 14px; border:0; border-radius:12px; background:#2e6b45; color:#fff; font-size:14px; font-weight:700; cursor:pointer;}
+  #updWarnClose, #picWarnClose, #catWarnClose, #iosWarnClose{flex:none; width:44px; height:44px; border:0; border-radius:12px; background:transparent; color:#1d4a2f; font-size:20px; font-weight:700; cursor:pointer;}
+  body:not(.care) #updWarn, body:not(.care) #picWarn, body:not(.care) #catWarn, body:not(.care) #iosWarn{display:none !important;}
   #newsList .newsVer{margin:14px 0 6px; font-size:17px;}
   #newsList .newsVer:first-child{margin-top:4px;}
   #iosSteps{margin:14px 0; padding-inline-start:22px; line-height:1.45;} #iosSteps li{margin:0 0 8px;}
@@ -375,9 +375,9 @@
   body.hc #voiceNone{color:#ff8a70 !important;}
   body.hc #voiceWarn{background:#000; color:#fff; border-color:#ff8a70;}
   body.hc #voiceWarnClose{color:#ffd400;}
-  body.hc #updWarn, body.hc #picWarn, body.hc #iosWarn{background:#000; color:#fff; border-color:#ffd400;}
-  body.hc #updWarnGo, body.hc #picWarnGo, body.hc #iosWarnGo{background:#ffd400; color:#000;}
-  body.hc #updWarnClose, body.hc #picWarnClose, body.hc #iosWarnClose{color:#ffd400;}
+  body.hc #updWarn, body.hc #picWarn, body.hc #catWarn, body.hc #iosWarn{background:#000; color:#fff; border-color:#ffd400;}
+  body.hc #updWarnGo, body.hc #picWarnGo, body.hc #catWarnGo, body.hc #iosWarnGo{background:#ffd400; color:#000;}
+  body.hc #updWarnClose, body.hc #picWarnClose, body.hc #catWarnClose, body.hc #iosWarnClose{color:#ffd400;}
   body.hc .credits a, body.hc .araNote a{color:#ffd400;}
   body.hc button:focus-visible, body.hc .pcard:focus-visible, body.hc .cat:focus-visible, body.hc input:focus-visible, body.hc select:focus-visible, body.hc .sw:focus-visible{outline-color:#00e5ff;}
   /* Pasaporte de comunicación (2026-11-21) */
@@ -414,7 +414,7 @@
   /* ---- Derecha a izquierda (hebreo, árabe): espejo de lo que está colocado a izquierda/derecha ---- */
   [dir=rtl] .title{margin-right:0; margin-left:auto;}
   [dir=rtl] #voiceWarn{padding:6px 12px 6px 6px;}
-  [dir=rtl] #updWarn, [dir=rtl] #picWarn, [dir=rtl] #iosWarn{padding:6px 12px 6px 6px;}
+  [dir=rtl] #updWarn, [dir=rtl] #picWarn, [dir=rtl] #catWarn, [dir=rtl] #iosWarn{padding:6px 12px 6px 6px;}
   [dir=rtl] .pcard .fav{left:auto; right:8px;}
   [dir=rtl] .pcard .edit{right:auto; left:8px;}
   @media (max-width:600px){ [dir=rtl] .pcard .fav{right:5px;} [dir=rtl] .pcard .edit{left:5px;} }
@@ -435,6 +435,42 @@
   header.fit1 #addBtn span.lbl, header.fit2 #doneBtn span.lbl{display:none;}
   header.fit3 .title{font-size:17px; letter-spacing:0; min-width:0;} header.fit3 .title small{overflow-wrap:anywhere;}
   @media (max-width:440px){ body.care .title{flex-wrap:wrap; column-gap:8px; row-gap:0; line-height:1.15;} body.care .title small{flex-basis:100%;} body.care .iconbtn{flex-shrink:0; padding:0 10px; gap:4px;} body.care header{gap:6px; padding:10px 8px;} body.care .iconbtn span.lbl{font-size:15px;} body.care .title > span[aria-hidden]{display:none;} }
+
+  /* ---------- Móvil: todas las categorías a la vez (v62, body.catgrid) y móvil en horizontal ---------- */
+  @media (min-width:601px) and (min-height:501px){ #catWarn{display:none !important;} }
+  @media (max-width:600px), (max-height:500px){
+    body.catgrid nav{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:6px 10px; overflow-x:hidden; overflow-y:auto; max-height:206px; scrollbar-width:thin;}
+    body.catgrid nav.many{grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; padding:6px 8px;}
+    body.catgrid nav, body.catgrid nav.more-end, body.catgrid nav.more-start, body.catgrid nav.more-start.more-end{-webkit-mask-image:none !important; mask-image:none !important;}
+    body.catgrid .cat{flex-direction:column; justify-content:center; height:auto; min-height:58px; padding:4px 2px; gap:1px; border-radius:14px; font-size:var(--catfs,13px); line-height:1.1; text-align:center; font-family:inherit; min-width:0; overflow:hidden; overflow-wrap:anywhere;}
+    body.catgrid nav.measuring .cat{overflow-wrap:normal; align-items:flex-start; text-align:start; padding-inline:5px 0;} /* alineado al inicio, lo que no cabe cuenta en scrollWidth */
+    body.catgrid .cat .dot{font-size:22px; line-height:1.1;}
+    body.catgrid:not(.care) header{padding:4px 10px;}
+    body.catgrid:not(.care) #lockBtn{height:44px; min-width:44px; padding:0 10px; font-size:18px; border-radius:14px; background:#efe9dd;}
+    body.catgrid.hc:not(.care) #lockBtn{background:#000;}
+    body.catgrid:not(.care) .pcard .fav{display:none;} /* tapaba parte del dibujo; se sigue viendo en modo editor */
+  }
+  /* Móvil en horizontal: antes no cabía ninguna tarjeta entera */
+  @media (max-height:500px) and (orientation:landscape){
+    header{padding:4px 12px;}
+    header .iconbtn{height:44px; min-width:44px; font-size:18px; border-radius:14px;}
+    nav{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:4px 12px;}
+    nav::-webkit-scrollbar{display:none;}
+    .cat{height:44px;}
+    main{padding:10px;}
+    /* Con todas las categorías a la vista, van en una columna al lado y el tablero usa toda la altura */
+    body{--ss:env(safe-area-inset-left,0px); --se:env(safe-area-inset-right,0px);} /* la muesca del iPhone no debe tapar la columna */
+    [dir=rtl] body{--ss:env(safe-area-inset-right,0px); --se:env(safe-area-inset-left,0px);}
+    body.catgrid:not(.care) #app{padding-inline:calc(184px + var(--ss)) var(--se);}
+    body.catgrid:not(.care) header{position:fixed; top:0; inset-inline-start:0; width:calc(184px + var(--ss)); padding-inline-start:calc(10px + var(--ss)); height:52px; gap:4px;}
+    body.catgrid:not(.care) header .title{font-size:16px; gap:5px; min-width:0;}
+    body.catgrid:not(.care) header .title small{display:none;}
+    body.catgrid:not(.care) nav{position:fixed; top:52px; bottom:0; inset-inline-start:0; width:calc(184px + var(--ss)); padding-inline-start:calc(10px + var(--ss)); max-height:none; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(58px,76px); align-content:start; border-bottom:0; border-inline-end:1px solid var(--line);}
+    body.catgrid:not(.care):not(.simple) .grid{gap:10px; grid-template-columns:repeat(auto-fill,minmax(110px,1fr));}
+    body.catgrid:not(.care):not(.simple) .pcard .name{font-size:16px; padding:6px 4px;}
+    body.catgrid.care nav{display:flex; overflow-x:auto;}
+    body.catgrid.care .cat{flex-direction:row; min-height:44px; padding:0 14px; font-size:16px;}
+  }
 </style>
 </head>
 <body>
@@ -457,7 +493,7 @@
       <option value="recent" data-i18n="sortRecent">Recientes</option>
       <option value="used" data-i18n="sortUsed">Más usadas</option>
     </select>
-    <button class="iconbtn solid" id="shareBar" title="Guardar / Compartir" data-i18n-title="ttShareBar">📤 <span class="lbl" data-i18n="lblSave">Guardar</span></button>
+    <button class="iconbtn solid" id="shareBar" title="Guardar / Compartir" data-i18n-title="ttShareBar">📤 <span class="lbl" data-i18n="lblBackup">Hacer copia</span></button>
   </div>
 
   <!-- Aviso: el dispositivo no tiene voz para el idioma elegido (se cierra con la X y no vuelve para ese idioma) -->
@@ -478,6 +514,13 @@
     <span data-i18n="picNote"></span>
     <button id="picWarnGo" data-i18n="picToEmoji"></button>
     <button id="picWarnClose" aria-label="Cerrar" data-i18n-aria="close"><span aria-hidden="true">✕</span></button>
+  </div>
+
+  <!-- v62: a quien ya usaba la app se le ofrece ver todas las categorías a la vez; solo en modo editor y en pantallas de móvil -->
+  <div id="catWarn" class="hidden" role="status">
+    <span data-i18n="catNote"></span>
+    <button id="catWarnGo" data-i18n="catGo"></button>
+    <button id="catWarnClose" aria-label="Cerrar" data-i18n-aria="close"><span aria-hidden="true">✕</span></button>
   </div>
 
   <!-- v59: solo iPhone/iPad en el navegador y en modo editor: Safari puede borrar los datos; el icono de inicio los guarda aparte -->
@@ -661,6 +704,7 @@
     </div>
     <div class="toggle"><span id="swCalmLbl" data-i18n="stCalm">🌙 Modo calmo (menos movimiento)</span> <div class="sw" id="swCalm" role="switch" tabindex="0" aria-checked="false" aria-labelledby="swCalmLbl"></div></div>
     <div class="toggle"><span id="swHapticLbl" data-i18n="stHaptic">📳 Vibración suave al tocar</span> <div class="sw" id="swHaptic" role="switch" tabindex="0" aria-checked="false" aria-labelledby="swHapticLbl"></div></div>
+    <div class="toggle"><span id="swCatgridLbl" data-i18n="stCatgrid">🗂️ Ver todas las categorías a la vez (móvil)</span> <div class="sw" id="swCatgrid" role="switch" tabindex="0" aria-checked="false" aria-labelledby="swCatgridLbl"></div></div>
     <div class="toggle"><span id="swContrastLbl" data-i18n="stContrast">🌓 Alto contraste (fondo oscuro)</span> <div class="sw" id="swContrast" role="switch" tabindex="0" aria-checked="false" aria-labelledby="swContrastLbl"></div></div>
     <div class="toggle"><span id="swAlertLbl" data-i18n="stAlert">🔔 Botón para pedir ayuda</span> <div class="sw" id="swAlert" role="switch" tabindex="0" aria-checked="false" aria-labelledby="swAlertLbl"></div></div>
     <div class="toggle"><span id="swToolsLbl" data-i18n="stTools">📢 Repetir más fuerte y mostrar el texto</span> <div class="sw" id="swTools" role="switch" tabindex="0" aria-checked="false" aria-labelledby="swToolsLbl"></div></div>
@@ -868,7 +912,7 @@
 const PRISTINE_HTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 /* ============ Almacenamiento local (IndexedDB, sin internet) ============ */
 /* Versión de la app: tiene que ser igual que VERSION en sw.js. Súbelos juntos en cada versión. */
-const APP_VER="talkpics-v61";
+const APP_VER="talkpics-v62";
 const verNum=v=>{ const m=/talkpics-v(\d+)/.exec(v||""); return m?+m[1]:0; };
 const DB_NAME="talkpics", STORE="kv";
 let db=null;
@@ -895,7 +939,7 @@ function clearDirty(){ dirty=false; updateShareBadge(); dbPut("dirty",false); }
 function updateShareBadge(){
   const b=document.getElementById("shareBar"); if(!b) return;
   const l=b.querySelector(".lbl");
-  if(l) l.textContent = dirty ? (t("lblSave")+" •") : t("lblSave");
+  if(l) l.textContent = dirty ? (t("lblBackup")+" •") : t("lblBackup");
   b.style.background = dirty ? "#e0a92e" : "";
 }
 /* ---- Idiomas de la app (2026-11: + FR, IT, PT-BR, DE, LV, UK, RU, NE, HE, AR, ZH-HANS, ZH-HANT, JA, KO; he y ar se escriben de derecha a izquierda; 2026-12: + HI, BN, ID, UR, TR, VI; ur también de derecha a izquierda) ---- */
@@ -1167,7 +1211,7 @@ async function load(){
     state.settings.appVer=APP_VER; await dbPut("settings",state.settings);
   }
   if(!state.settings){
-    state.settings={...DEFAULT_SETTINGS, appVer:APP_VER, newsSeen:verNum(APP_VER)};
+    state.settings={...DEFAULT_SETTINGS, appVer:APP_VER, newsSeen:verNum(APP_VER), catgrid:true};
     // Primera vez en este dispositivo: idioma según ?lang= del enlace o el idioma del navegador
     try{
       const q=(new URLSearchParams(location.search).get("lang")||"").toLowerCase();
@@ -1201,6 +1245,7 @@ async function load(){
     state.pics=SEED.map((s,i)=>({id:uid(), name:s[0], img:emojiImg(s[1],s[2]), cat:s[3], tags:[], fav:i<3, uses:0, created:Date.now()+i, pos:i}));
     ILLUS.forEach((s,i)=>state.pics.push({id:uid(), name:s[0], img:sceneImg(s[1]), cat:s[2], tags:[], fav:!!s[3], uses:0, created:Date.now()+SEED.length+i, pos:SEED.length+i}));
     const cm0=state.pics.find(p=>p.name==="Comida"); if(cm0) cm0.img=sceneImg("plato");
+    state.settings.dedupV62=true; // al final de load: fuera las tarjetas con el mismo dibujo que otra
     state.settings.pictoStyle="arasaac"; state.settings.pictoTodo=true; state.settings.pictoV54=true; state.settings.pictoV56=true; // v49: instalación nueva = pictogramas de ARASAAC (se ponen al final de load)
     state.settings.seedV2=true; state.settings.seedV3=true; state.settings.seedV4=true; state.settings.seedV5=true; state.settings.seedV6=true; state.settings.seedV7=true; state.settings.seedV8=true; state.settings.seedV9=true; state.settings.seedV10=true; state.settings.seedV11=true; state.settings.seedV12=true;
     await save();
@@ -1317,6 +1362,15 @@ async function load(){
     }
     state.settings.seedV18=true; await save();
   }
+  // v62: en una instalación nueva, cuatro comidas tenían el mismo pictograma que otra y quien no lee no las distinguía.
+  // Se quedan Tortilla, Calamares a la romana y Pastas rellenas. A quien ya usaba la app no se le quita ninguna.
+  if(state.settings.dedupV62){
+    const dup=["Rabas","Tortilla de espinaca","Capeletti de verdura","Ravioles de verduras"];
+    state.pics=state.pics.filter(p=>!dup.includes(p.name)); state.pics.slice().sort((a,b)=>(a.pos||0)-(b.pos||0)).forEach((p,i)=>{ p.pos=i; });
+    delete state.settings.dedupV62; await save();
+  }
+  // v62: ver todas las categorías a la vez va encendido solo en instalaciones nuevas; al resto se le ofrece en modo editor.
+  if(state.settings.catgrid==null){ state.settings.catgrid=false; state.settings.catNote=true; await save(); }
   // v49: en una instalación nueva, las tarjetas de inicio pasan a pictogramas de ARASAAC (cuando ya están todas las migraciones).
   // Si alguno no se pudo cargar, se vuelve a intentar al abrir la app otra vez.
   // v54 (2026-12-23, pedido por Sebastián): ARASAAC también para quien ya usaba la app. Solo si la familia nunca eligió
@@ -1705,6 +1759,9 @@ I18N.uk.delPicSure="Торкніться ще раз, щоб видалити";
 /* Aviso de iPhone y iPad (v59): 23 idiomas, traducción automática; los pasos de Compartir y Añadir son los de la web. */
 const IOS_STR={"es":{"iosNote":"En iPhone y iPad, lo más seguro es usar TalkPics desde un icono en la pantalla de inicio.","iosGo":"Ver cómo","iosWhy":"Safari puede borrar las fotos y grabaciones de una web que pasa días sin abrirse. El icono guarda sus datos aparte: lo que ya tienes aquí no pasa solo, hay que llevarlo con una copia.","iosOpen":"Abre TalkPics desde el icono nuevo.","iosRestore":"Allí, mantén pulsado 🔒, entra en ⚙️, toca «{r}» y elige la copia.","iosShare":"Pulsa Compartir (el cuadrado con la flecha ↑).","iosAdd":"Elige Añadir a pantalla de inicio y pulsa Añadir."},"en":{"iosNote":"On iPhone and iPad, it is safest to use TalkPics from an icon on the Home Screen.","iosGo":"Show me how","iosWhy":"Safari can delete the photos and recordings of a website that is not opened for days. The icon keeps its data separately: what you already have here does not move by itself, you need to bring it with a backup.","iosOpen":"Open TalkPics from the new icon.","iosRestore":"There, hold 🔒, open ⚙️, tap “{r}” and choose the backup.","iosShare":"Tap Share (the square with the ↑ arrow).","iosAdd":"Choose Add to Home Screen and tap Add."},"ca":{"iosNote":"A l'iPhone i l'iPad, el més segur és fer servir TalkPics des d'una icona a la pantalla d'inici.","iosGo":"Com es fa","iosWhy":"Safari pot esborrar les fotos i gravacions d'un web que passa dies sense obrir-se. La icona guarda les dades a part: el que ja tens aquí no hi passa sol, cal portar-ho amb una còpia.","iosOpen":"Obre TalkPics des de la icona nova.","iosRestore":"Allà, mantén premut 🔒, entra a ⚙️, toca «{r}» i tria la còpia.","iosShare":"Prem Compartir (el quadrat amb la fletxa ↑).","iosAdd":"Tria Afegeix a la pantalla d'inici i prem Afegeix."},"fr":{"iosNote":"Sur iPhone et iPad, le plus sûr est d'utiliser TalkPics depuis une icône sur l'écran d'accueil.","iosGo":"Voir comment","iosWhy":"Safari peut effacer les photos et les enregistrements d'un site qui n'est pas ouvert pendant plusieurs jours. L'icône garde ses données à part : ce que vous avez déjà ici n'y passe pas tout seul, il faut l'apporter avec une copie.","iosOpen":"Ouvrez TalkPics depuis la nouvelle icône.","iosRestore":"Là, maintenez 🔒, ouvrez ⚙️, touchez « {r} » et choisissez la copie.","iosShare":"Touchez Partager (le carré avec la flèche ↑).","iosAdd":"Choisissez Sur l'écran d'accueil puis touchez Ajouter."},"it":{"iosNote":"Su iPhone e iPad è più sicuro usare TalkPics da un'icona nella schermata Home.","iosGo":"Come si fa","iosWhy":"Safari può cancellare le foto e le registrazioni di un sito che non viene aperto per giorni. L'icona salva i dati a parte: quello che hai già qui non si sposta da solo, va portato con una copia.","iosOpen":"Apri TalkPics dalla nuova icona.","iosRestore":"Lì, tieni premuto 🔒, apri ⚙️, tocca «{r}» e scegli la copia.","iosShare":"Tocca Condividi (il quadrato con la freccia ↑).","iosAdd":"Scegli Aggiungi alla schermata Home e tocca Aggiungi."},"pt":{"iosNote":"No iPhone e no iPad, o mais seguro é usar o TalkPics por um ícone na Tela de Início.","iosGo":"Ver como","iosWhy":"O Safari pode apagar as fotos e gravações de um site que fica dias sem ser aberto. O ícone guarda os dados separadamente: o que você já tem aqui não passa sozinho, é preciso levar com uma cópia.","iosOpen":"Abra o TalkPics pelo novo ícone.","iosRestore":"Lá, segure 🔒, entre em ⚙️, toque em “{r}” e escolha a cópia.","iosShare":"Toque em Compartilhar (o quadrado com a seta ↑).","iosAdd":"Escolha Adicionar à Tela de Início e toque em Adicionar."},"de":{"iosNote":"Auf iPhone und iPad ist es am sichersten, TalkPics über ein Symbol auf dem Home-Bildschirm zu benutzen.","iosGo":"So geht's","iosWhy":"Safari kann Fotos und Aufnahmen einer Website löschen, die tagelang nicht geöffnet wird. Das Symbol speichert seine Daten getrennt: Was du hier schon hast, wandert nicht von selbst mit, du musst es mit einer Sicherung übertragen.","iosOpen":"Öffne TalkPics über das neue Symbol.","iosRestore":"Halte dort 🔒 gedrückt, öffne ⚙️, tippe auf „{r}“ und wähle die Sicherung.","iosShare":"Tippe auf Teilen (das Quadrat mit dem Pfeil ↑).","iosAdd":"Wähle Zum Home-Bildschirm und tippe auf Hinzufügen."},"lv":{"iosNote":"iPhone un iPad ierīcēs drošāk ir lietot TalkPics no ikonas sākuma ekrānā.","iosGo":"Kā to izdarīt","iosWhy":"Safari var izdzēst fotogrāfijas un ierakstus vietnei, kas vairākas dienas nav atvērta. Ikona glabā datus atsevišķi: tas, kas jau ir šeit, pats nepārceļas, tas jāpārnes ar kopiju.","iosOpen":"Atveriet TalkPics no jaunās ikonas.","iosRestore":"Tur turiet nospiestu 🔒, atveriet ⚙️, pieskarieties “{r}” un izvēlieties kopiju.","iosShare":"Pieskarieties Kopīgot (kvadrāts ar bultiņu ↑).","iosAdd":"Izvēlieties Pievienot sākuma ekrānam un pieskarieties Pievienot."},"uk":{"iosNote":"На iPhone та iPad найбезпечніше користуватися TalkPics через іконку на початковому екрані.","iosGo":"Як це зробити","iosWhy":"Safari може видалити фото й записи сайту, який кілька днів не відкривали. Іконка зберігає дані окремо: те, що вже є тут, саме не перенесеться, його треба перенести за допомогою копії.","iosOpen":"Відкрийте TalkPics з нової іконки.","iosRestore":"Там утримуйте 🔒, відкрийте ⚙️, торкніться «{r}» і виберіть копію.","iosShare":"Торкніться Поділитися (квадрат зі стрілкою ↑).","iosAdd":"Виберіть На початковий екран і торкніться «Додати»."},"ru":{"iosNote":"На iPhone и iPad надёжнее всего пользоваться TalkPics через иконку на экране «Домой».","iosGo":"Как это сделать","iosWhy":"Safari может удалить фото и записи сайта, который несколько дней не открывали. Иконка хранит данные отдельно: то, что уже есть здесь, само не перейдёт, его нужно перенести с помощью копии.","iosOpen":"Откройте TalkPics с новой иконки.","iosRestore":"Там удерживайте 🔒, откройте ⚙️, нажмите «{r}» и выберите копию.","iosShare":"Нажмите Поделиться (квадрат со стрелкой ↑).","iosAdd":"Выберите На экран «Домой» и нажмите «Добавить»."},"ne":{"iosNote":"iPhone र iPad मा होम स्क्रिनको आइकनबाट TalkPics चलाउनु सबैभन्दा सुरक्षित हुन्छ।","iosGo":"कसरी गर्ने","iosWhy":"धेरै दिन नखोलिएको वेबसाइटका फोटो र रेकर्डिङ Safari ले मेटाउन सक्छ। आइकनले आफ्नो डाटा छुट्टै राख्छ: यहाँ भएका कुरा आफैँ सर्दैनन्, ब्याकअपबाट लैजानुपर्छ।","iosOpen":"नयाँ आइकनबाट TalkPics खोल्नुहोस्।","iosRestore":"त्यहाँ 🔒 थिचिराख्नुहोस्, ⚙️ खोल्नुहोस्, «{r}» थिच्नुहोस् र ब्याकअप छान्नुहोस्।","iosShare":"Share (↑ तीर भएको वर्ग) थिच्नुहोस्।","iosAdd":"Add to Home Screen छानेर Add थिच्नुहोस्।"},"he":{"iosNote":"ב-iPhone וב-iPad הכי בטוח להשתמש ב-TalkPics דרך סמל במסך הבית.","iosGo":"איך עושים את זה","iosWhy":"Safari עלול למחוק תמונות והקלטות של אתר שלא נפתח במשך ימים. הסמל שומר את הנתונים בנפרד: מה שכבר יש כאן לא עובר לבד, צריך להעביר אותו עם גיבוי.","iosOpen":"פותחים את TalkPics מהסמל החדש.","iosRestore":"שם לוחצים לחיצה ארוכה על 🔒, נכנסים ל-⚙️, נוגעים ב\"{r}\" ובוחרים את הגיבוי.","iosShare":"נוגעים בשיתוף (הריבוע עם החץ ↑).","iosAdd":"בוחרים הוספה למסך הבית ונוגעים בהוספה."},"ar":{"iosNote":"على iPhone وiPad، الأكثر أمانًا هو استخدام TalkPics من أيقونة على الشاشة الرئيسية.","iosGo":"كيف أفعل ذلك","iosWhy":"قد يحذف Safari صور وتسجيلات موقع لم يُفتح منذ أيام. تحفظ الأيقونة بياناتها على حدة: ما لديك هنا لا ينتقل وحده، بل يجب نقله بنسخة احتياطية.","iosOpen":"افتح TalkPics من الأيقونة الجديدة.","iosRestore":"هناك، اضغط مطولًا على 🔒، وافتح ⚙️، والمس «{r}» واختر النسخة.","iosShare":"المس مشاركة (المربع الذي فيه السهم ↑).","iosAdd":"اختر إضافة إلى الشاشة الرئيسية ثم المس إضافة."},"zh-hans":{"iosNote":"在 iPhone 和 iPad 上，从主屏幕图标打开 TalkPics 最安全。","iosGo":"查看方法","iosWhy":"如果一个网站好几天没有打开，Safari 可能会删除其中的照片和录音。图标的数据是分开保存的：这里已有的内容不会自动过去，需要用备份带过去。","iosOpen":"从新图标打开 TalkPics。","iosRestore":"在那里按住 🔒，进入 ⚙️，点“{r}”，然后选择备份文件。","iosShare":"点分享（带 ↑ 箭头的方框）。","iosAdd":"选择添加到主屏幕，然后点添加。"},"zh-hant":{"iosNote":"在 iPhone 和 iPad 上，從主畫面圖示開啟 TalkPics 最安全。","iosGo":"查看方法","iosWhy":"如果一個網站好幾天沒有開啟，Safari 可能會刪除其中的照片和錄音。圖示的資料是分開儲存的：這裡已有的內容不會自動過去，需要用備份帶過去。","iosOpen":"從新圖示開啟 TalkPics。","iosRestore":"在那裡按住 🔒，進入 ⚙️，點「{r}」，然後選擇備份檔案。","iosShare":"點選分享（有 ↑ 箭頭的方框）。","iosAdd":"選擇加入主畫面，再點「新增」。"},"ja":{"iosNote":"iPhone と iPad では、ホーム画面のアイコンから TalkPics を使うのがいちばん安全です。","iosGo":"やり方を見る","iosWhy":"何日も開いていないサイトの写真や録音は、Safari が削除することがあります。アイコンはデータを別に保存します。ここにあるものは自動では移らないので、バックアップで移してください。","iosOpen":"新しいアイコンから TalkPics を開きます。","iosRestore":"そこで 🔒 を長押しして ⚙️ を開き、「{r}」をタッチしてバックアップを選びます。","iosShare":"共有（↑ 矢印のついた四角）をタッチします。","iosAdd":"ホーム画面に追加を選び、「追加」をタッチします。"},"ko":{"iosNote":"iPhone과 iPad에서는 홈 화면 아이콘으로 TalkPics를 쓰는 것이 가장 안전해요.","iosGo":"방법 보기","iosWhy":"며칠 동안 열지 않은 웹사이트의 사진과 녹음은 Safari가 지울 수 있어요. 아이콘은 데이터를 따로 저장해요. 여기 있는 것은 저절로 옮겨지지 않으니 백업으로 옮겨야 해요.","iosOpen":"새 아이콘으로 TalkPics를 열어요.","iosRestore":"거기서 🔒을 길게 누르고 ⚙️로 들어가 ‘{r}’를 누른 다음 백업을 골라요.","iosShare":"공유를 눌러요 (↑ 화살표가 있는 네모).","iosAdd":"홈 화면에 추가를 고르고 추가를 눌러요."},"hi":{"iosNote":"iPhone और iPad पर TalkPics को होम स्क्रीन के आइकन से चलाना सबसे सुरक्षित है।","iosGo":"तरीका देखें","iosWhy":"जो वेबसाइट कई दिन नहीं खुलती, Safari उसकी फ़ोटो और रिकॉर्डिंग मिटा सकता है। आइकन अपना डेटा अलग रखता है: जो यहाँ पहले से है वह अपने आप नहीं जाता, उसे बैकअप से ले जाना होता है।","iosOpen":"नए आइकन से TalkPics खोलें।","iosRestore":"वहाँ 🔒 दबाए रखें, ⚙️ खोलें, “{r}” छुएँ और बैकअप चुनें।","iosShare":"Share छुएँ (↑ तीर वाला चौकोर)।","iosAdd":"Add to Home Screen चुनें और Add छुएँ।"},"bn":{"iosNote":"iPhone ও iPad-এ হোম স্ক্রিনের আইকন থেকে TalkPics ব্যবহার করাই সবচেয়ে নিরাপদ।","iosGo":"কীভাবে করবেন","iosWhy":"যে ওয়েবসাইট অনেক দিন খোলা হয় না, Safari তার ছবি ও রেকর্ডিং মুছে দিতে পারে। আইকন তার ডেটা আলাদা রাখে: এখানে যা আছে তা নিজে থেকে যায় না, ব্যাকআপ দিয়ে নিতে হয়।","iosOpen":"নতুন আইকন থেকে TalkPics খুলুন।","iosRestore":"সেখানে 🔒 চেপে ধরে রাখুন, ⚙️ খুলুন, “{r}” ছুঁয়ে ব্যাকআপটি বেছে নিন।","iosShare":"Share ছুঁয়ে দিন (↑ তীরওয়ালা চৌকো)।","iosAdd":"Add to Home Screen বেছে নিয়ে Add ছুঁয়ে দিন।"},"id":{"iosNote":"Di iPhone dan iPad, paling aman memakai TalkPics dari ikon di Layar Utama.","iosGo":"Lihat caranya","iosWhy":"Safari bisa menghapus foto dan rekaman dari situs yang berhari-hari tidak dibuka. Ikon menyimpan datanya terpisah: yang sudah ada di sini tidak pindah sendiri, harus dibawa dengan cadangan.","iosOpen":"Buka TalkPics dari ikon baru.","iosRestore":"Di sana, tahan 🔒, buka ⚙️, ketuk “{r}”, lalu pilih cadangannya.","iosShare":"Ketuk Bagikan (kotak dengan panah ↑).","iosAdd":"Pilih Tambah ke Layar Utama lalu ketuk Tambah."},"ur":{"iosNote":"iPhone اور iPad پر TalkPics کو ہوم اسکرین کے آئیکن سے چلانا سب سے محفوظ ہے۔","iosGo":"طریقہ دیکھیں","iosWhy":"جو ویب سائٹ کئی دن نہ کھلے، Safari اس کی تصویریں اور ریکارڈنگز حذف کر سکتا ہے۔ آئیکن اپنا ڈیٹا الگ رکھتا ہے: جو یہاں پہلے سے ہے وہ خود منتقل نہیں ہوتا، اسے بیک اپ سے لے جانا ہوتا ہے۔","iosOpen":"نئے آئیکن سے TalkPics کھولیں۔","iosRestore":"وہاں 🔒 دبائے رکھیں، ⚙️ کھولیں، «{r}» چھوئیں اور بیک اپ چنیں۔","iosShare":"Share چھوئیں (↑ تیر والا چوکور)۔","iosAdd":"Add to Home Screen چنیں اور Add چھوئیں۔"},"tr":{"iosNote":"iPhone ve iPad'de TalkPics'i Ana Ekran'daki bir simgeden kullanmak en güvenlisidir.","iosGo":"Nasıl yapılır","iosWhy":"Safari, günlerce açılmayan bir sitenin fotoğraflarını ve kayıtlarını silebilir. Simge verilerini ayrı saklar: burada olanlar kendiliğinden geçmez, yedekle taşımak gerekir.","iosOpen":"TalkPics'i yeni simgeden açın.","iosRestore":"Orada 🔒 simgesini basılı tutun, ⚙️ bölümüne girin, “{r}” düğmesine dokunun ve yedeği seçin.","iosShare":"Paylaş'a dokunun (↑ oklu kare).","iosAdd":"Ana Ekrana Ekle'yi seçin ve Ekle'ye dokunun."},"vi":{"iosNote":"Trên iPhone và iPad, dùng TalkPics từ biểu tượng trên màn hình chính là an toàn nhất.","iosGo":"Xem cách làm","iosWhy":"Safari có thể xóa ảnh và bản ghi âm của một trang web nhiều ngày không được mở. Biểu tượng lưu dữ liệu riêng: những gì đã có ở đây không tự chuyển sang, cần mang theo bằng bản sao lưu.","iosOpen":"Mở TalkPics từ biểu tượng mới.","iosRestore":"Ở đó, giữ 🔒, vào ⚙️, chạm “{r}” rồi chọn bản sao lưu.","iosShare":"Chạm Chia sẻ (ô vuông có mũi tên ↑).","iosAdd":"Chọn Thêm vào MH chính rồi chạm Thêm."}};
 Object.keys(IOS_STR).forEach(l=>{ I18N[l]=Object.assign(I18N[l]||{}, IOS_STR[l]); });
+/* Categorías a la vista y botón de copia (v62): 23 idiomas, traducción automática. */
+const CATS62_STR={"es":{"lblBackup":"Hacer copia","stCatgrid":"🗂️ Ver todas las categorías a la vez (móvil)","catNote":"Ahora el móvil puede enseñar todas las categorías a la vez, sin deslizar. Las tarjetas no cambian de orden.","catGo":"Verlas todas","n62a":"En el móvil se pueden ver todas las categorías a la vez, sin deslizar. Se activa en Ajustes.","n62b":"En modo editor, toca una tarjeta para cambiarla. El botón «Guardar» ahora se llama «Hacer copia»: tus cambios ya se guardan solos en este dispositivo."},"ca":{"lblBackup":"Fer còpia","stCatgrid":"🗂️ Veure totes les categories alhora (mòbil)","catNote":"Ara el mòbil pot mostrar totes les categories alhora, sense lliscar. Les targetes no canvien d'ordre.","catGo":"Veure-les totes","n62a":"Al mòbil es poden veure totes les categories alhora, sense lliscar. S'activa a Configuració.","n62b":"En mode editor, toca una targeta per canviar-la. El botó «Desa» ara es diu «Fer còpia»: els canvis ja es desen sols en aquest dispositiu."},"en":{"lblBackup":"Back up","stCatgrid":"🗂️ Show all categories at once (phone)","catNote":"Your phone can now show all the categories at once, with no swiping. The cards keep their order.","catGo":"Show them all","n62a":"On a phone you can see all the categories at once, with no swiping. Turn it on in Settings.","n62b":"In editor mode, tap a card to change it. The “Save” button is now called “Back up”: your changes are already saved on this device by themselves."},"fr":{"lblBackup":"Sauvegarde","stCatgrid":"🗂️ Voir toutes les catégories à la fois (téléphone)","catNote":"Le téléphone peut maintenant montrer toutes les catégories à la fois, sans glisser. L'ordre des cartes ne change pas.","catGo":"Tout voir","n62a":"Sur téléphone, on peut voir toutes les catégories à la fois, sans glisser. À activer dans les réglages.","n62b":"En mode éditeur, touchez une carte pour la modifier. Le bouton « Enregistrer » s'appelle maintenant « Sauvegarde » : vos changements sont déjà enregistrés sur cet appareil."},"it":{"lblBackup":"Backup","stCatgrid":"🗂️ Vedere tutte le categorie insieme (telefono)","catNote":"Ora il telefono può mostrare tutte le categorie insieme, senza scorrere. L'ordine delle carte non cambia.","catGo":"Vederle tutte","n62a":"Sul telefono si possono vedere tutte le categorie insieme, senza scorrere. Si attiva nelle impostazioni.","n62b":"In modalità editor, tocca una carta per modificarla. Il pulsante «Salva» ora si chiama «Backup»: le modifiche si salvano già da sole su questo dispositivo."},"pt":{"lblBackup":"Fazer cópia","stCatgrid":"🗂️ Ver todas as categorias de uma vez (celular)","catNote":"Agora o celular pode mostrar todas as categorias de uma vez, sem deslizar. A ordem dos cartões não muda.","catGo":"Ver todas","n62a":"No celular dá para ver todas as categorias de uma vez, sem deslizar. Ative nas configurações.","n62b":"No modo editor, toque em um cartão para mudá-lo. O botão “Salvar” agora se chama “Fazer cópia”: suas mudanças já são salvas sozinhas neste dispositivo."},"de":{"lblBackup":"Sichern","stCatgrid":"🗂️ Alle Kategorien auf einmal zeigen (Handy)","catNote":"Das Handy kann jetzt alle Kategorien auf einmal zeigen, ohne Wischen. Die Reihenfolge der Karten bleibt gleich.","catGo":"Alle zeigen","n62a":"Auf dem Handy sind alle Kategorien auf einmal zu sehen, ohne Wischen. In den Einstellungen einschalten.","n62b":"Im Bearbeitungsmodus eine Karte antippen, um sie zu ändern. Der Knopf „Speichern“ heißt jetzt „Sichern“: Änderungen werden auf diesem Gerät schon von selbst gespeichert."},"lv":{"lblBackup":"Rezerves kopija","stCatgrid":"🗂️ Rādīt visas kategorijas uzreiz (tālrunī)","catNote":"Tagad tālrunis var rādīt visas kategorijas uzreiz, bez vilkšanas. Kartīšu secība nemainās.","catGo":"Rādīt visas","n62a":"Tālrunī var redzēt visas kategorijas uzreiz, bez vilkšanas. To ieslēdz iestatījumos.","n62b":"Rediģēšanas režīmā pieskarieties kartītei, lai to mainītu. Poga „Saglabāt” tagad saucas „Rezerves kopija”: izmaiņas šajā ierīcē jau saglabājas pašas."},"uk":{"lblBackup":"Резервна копія","stCatgrid":"🗂️ Показувати всі категорії одразу (телефон)","catNote":"Тепер телефон може показувати всі категорії одразу, без гортання. Порядок карток не змінюється.","catGo":"Показати всі","n62a":"На телефоні можна бачити всі категорії одразу, без гортання. Вмикається в налаштуваннях.","n62b":"У режимі редактора торкніться картки, щоб змінити її. Кнопка «Зберегти» тепер називається «Резервна копія»: зміни на цьому пристрої вже зберігаються самі."},"ru":{"lblBackup":"Резервная копия","stCatgrid":"🗂️ Показывать все категории сразу (телефон)","catNote":"Теперь телефон может показывать все категории сразу, без пролистывания. Порядок карточек не меняется.","catGo":"Показать все","n62a":"На телефоне можно видеть все категории сразу, без пролистывания. Включается в настройках.","n62b":"В режиме редактора коснитесь карточки, чтобы изменить её. Кнопка «Сохранить» теперь называется «Резервная копия»: изменения на этом устройстве уже сохраняются сами."},"ne":{"lblBackup":"ब्याकअप","stCatgrid":"🗂️ सबै वर्ग एकैचोटि देखाउने (फोन)","catNote":"अब फोनले सबै वर्ग एकैचोटि देखाउन सक्छ, सार्नु पर्दैन। कार्डको क्रम बदलिँदैन।","catGo":"सबै देखाउने","n62a":"फोनमा सबै वर्ग एकैचोटि देख्न सकिन्छ, सार्नु पर्दैन। सेटिङमा खोल्न सकिन्छ।","n62b":"सम्पादन मोडमा कार्ड बदल्न त्यसलाई छुनुहोस्। «सुरक्षित गर्नुहोस्» बटनको नाम अब «ब्याकअप» हो: परिवर्तनहरू यस उपकरणमा आफैँ सुरक्षित हुन्छन्।"},"he":{"lblBackup":"גיבוי","stCatgrid":"🗂️ להציג את כל הקטגוריות יחד (טלפון)","catNote":"עכשיו הטלפון יכול להציג את כל הקטגוריות יחד, בלי לגלול. סדר הכרטיסים לא משתנה.","catGo":"להציג את כולן","n62a":"בטלפון אפשר לראות את כל הקטגוריות יחד, בלי לגלול. מפעילים בהגדרות.","n62b":"במצב עריכה, נגיעה בכרטיס פותחת אותו לשינוי. הכפתור «שמירה» נקרא עכשיו «גיבוי»: השינויים כבר נשמרים לבד במכשיר הזה."},"ar":{"lblBackup":"نسخة احتياطية","stCatgrid":"🗂️ عرض كل الفئات معًا (الهاتف)","catNote":"يمكن للهاتف الآن عرض كل الفئات معًا دون تمرير. ترتيب البطاقات لا يتغير.","catGo":"عرض الكل","n62a":"على الهاتف يمكن رؤية كل الفئات معًا دون تمرير. يُفعَّل من الإعدادات.","n62b":"في وضع التحرير، المس البطاقة لتغييرها. زر «حفظ» أصبح اسمه «نسخة احتياطية»: التغييرات تُحفظ وحدها على هذا الجهاز."},"zh-hans":{"lblBackup":"备份","stCatgrid":"🗂️ 一次显示所有分类（手机）","catNote":"现在手机可以一次显示所有分类，不用滑动。卡片的顺序不变。","catGo":"全部显示","n62a":"在手机上可以一次看到所有分类，不用滑动。可在设置中开启。","n62b":"在编辑模式下，点一下卡片就能修改。“保存”按钮现在叫“备份”：您的更改会自动保存在本设备上。"},"zh-hant":{"lblBackup":"備份","stCatgrid":"🗂️ 一次顯示所有分類（手機）","catNote":"現在手機可以一次顯示所有分類，不用滑動。卡片的順序不變。","catGo":"全部顯示","n62a":"在手機上可以一次看到所有分類，不用滑動。可在設定中開啟。","n62b":"在編輯模式下，點一下卡片就能修改。「儲存」按鈕現在叫「備份」：您的更改會自動儲存在本裝置上。"},"ja":{"lblBackup":"バックアップ","stCatgrid":"🗂️ すべてのカテゴリーを一度に表示（スマホ）","catNote":"スマホで、すべてのカテゴリーをスライドせずに一度に表示できるようになりました。カードの順番は変わりません。","catGo":"すべて表示","n62a":"スマホで、すべてのカテゴリーをスライドせずに一度に見られます。設定でオンにできます。","n62b":"編集モードでは、カードをタッチすると変更できます。「保存」ボタンは「バックアップ」という名前になりました。変更はこの端末に自動で保存されています。"},"ko":{"lblBackup":"백업","stCatgrid":"🗂️ 모든 분류를 한 번에 보기 (휴대폰)","catNote":"이제 휴대폰에서 모든 분류를 밀지 않고 한 번에 볼 수 있습니다. 카드 순서는 바뀌지 않습니다.","catGo":"모두 보기","n62a":"휴대폰에서 모든 분류를 밀지 않고 한 번에 볼 수 있습니다. 설정에서 켭니다.","n62b":"편집 모드에서 카드를 누르면 바꿀 수 있습니다. ‘저장’ 버튼의 이름이 ‘백업’으로 바뀌었습니다. 변경한 내용은 이 기기에 저절로 저장됩니다."},"hi":{"lblBackup":"बैकअप","stCatgrid":"🗂️ सभी श्रेणियाँ एक साथ दिखाएँ (फ़ोन)","catNote":"अब फ़ोन सभी श्रेणियाँ एक साथ दिखा सकता है, सरकाना नहीं पड़ता। कार्ड का क्रम नहीं बदलता।","catGo":"सभी दिखाएँ","n62a":"फ़ोन पर सभी श्रेणियाँ एक साथ दिख सकती हैं, सरकाना नहीं पड़ता। इसे सेटिंग्स में चालू करें।","n62b":"संपादन मोड में कार्ड बदलने के लिए उसे छुएँ। «सहेजें» बटन का नाम अब «बैकअप» है: आपके बदलाव इस डिवाइस पर अपने आप सहेजे जाते हैं।"},"bn":{"lblBackup":"ব্যাকআপ","stCatgrid":"🗂️ সব বিভাগ একসঙ্গে দেখান (ফোন)","catNote":"এখন ফোনে সব বিভাগ একসঙ্গে দেখা যায়, সরাতে হয় না। কার্ডের ক্রম বদলায় না।","catGo":"সব দেখান","n62a":"ফোনে সব বিভাগ একসঙ্গে দেখা যায়, সরাতে হয় না। সেটিংসে চালু করুন।","n62b":"সম্পাদনা মোডে কার্ড বদলাতে সেটি ছুঁয়ে দিন। «সংরক্ষণ» বোতামের নাম এখন «ব্যাকআপ»: আপনার পরিবর্তন এই ডিভাইসে নিজে থেকেই সংরক্ষিত হয়।"},"id":{"lblBackup":"Cadangkan","stCatgrid":"🗂️ Tampilkan semua kategori sekaligus (ponsel)","catNote":"Sekarang ponsel bisa menampilkan semua kategori sekaligus, tanpa menggeser. Urutan kartu tidak berubah.","catGo":"Tampilkan semua","n62a":"Di ponsel, semua kategori bisa terlihat sekaligus, tanpa menggeser. Aktifkan di Pengaturan.","n62b":"Dalam mode edit, sentuh kartu untuk mengubahnya. Tombol “Simpan” sekarang bernama “Cadangkan”: perubahan sudah tersimpan sendiri di perangkat ini."},"ur":{"lblBackup":"بیک اپ","stCatgrid":"🗂️ سب زمرے ایک ساتھ دکھائیں (فون)","catNote":"اب فون سب زمرے ایک ساتھ دکھا سکتا ہے، سرکانے کی ضرورت نہیں۔ کارڈز کی ترتیب نہیں بدلتی۔","catGo":"سب دکھائیں","n62a":"فون پر سب زمرے ایک ساتھ نظر آ سکتے ہیں، سرکانے کی ضرورت نہیں۔ اسے سیٹنگز میں آن کریں۔","n62b":"ترمیم موڈ میں کارڈ بدلنے کے لیے اسے چھوئیں۔ «محفوظ کریں» بٹن کا نام اب «بیک اپ» ہے: تبدیلیاں اس ڈیوائس پر خود محفوظ ہو جاتی ہیں۔"},"tr":{"lblBackup":"Yedekle","stCatgrid":"🗂️ Tüm kategorileri aynı anda göster (telefon)","catNote":"Artık telefon tüm kategorileri kaydırmadan aynı anda gösterebilir. Kartların sırası değişmez.","catGo":"Hepsini göster","n62a":"Telefonda tüm kategoriler kaydırmadan aynı anda görülebilir. Ayarlar'dan açılır.","n62b":"Düzenleme modunda bir kartı değiştirmek için ona dokunun. “Kaydet” düğmesinin adı artık “Yedekle”: değişiklikler bu cihaza zaten kendiliğinden kaydedilir."},"vi":{"lblBackup":"Sao lưu","stCatgrid":"🗂️ Hiện tất cả các mục cùng lúc (điện thoại)","catNote":"Giờ điện thoại có thể hiện tất cả các mục cùng lúc, không cần vuốt. Thứ tự các thẻ không đổi.","catGo":"Hiện tất cả","n62a":"Trên điện thoại có thể thấy tất cả các mục cùng lúc, không cần vuốt. Bật trong Cài đặt.","n62b":"Ở chế độ chỉnh sửa, chạm vào thẻ để thay đổi. Nút “Lưu” giờ tên là “Sao lưu”: các thay đổi đã tự lưu trên thiết bị này."}};
+Object.keys(CATS62_STR).forEach(l=>{ I18N[l]=Object.assign(I18N[l]||{}, CATS62_STR[l]); });
 function applyLang(){
   const L=lang();
   document.documentElement.lang=L;
@@ -1751,7 +1808,7 @@ function applyBodyClasses(){
   document.body.classList.toggle("calm",!!state.settings.calm);
   { const st=state.settings, cl=document.body.classList, cols=COLS_OPTS.includes(+st.cols)?+st.cols:0, g=$("#grid");
     cl.toggle("hc",!!st.contrast); cl.toggle("lbl-img",st.labels==="img"); cl.toggle("lbl-text",st.labels==="text");
-    cl.toggle("has-quick",!!st.quick); cl.toggle("has-alert",!!st.alert); cl.toggle("has-tools",!!st.tools); cl.toggle("has-kb",!!st.keys); cl.toggle("has-sched",!!st.sched);
+    cl.toggle("has-quick",!!st.quick); cl.toggle("has-alert",!!st.alert); cl.toggle("has-tools",!!st.tools); cl.toggle("has-kb",!!st.keys); cl.toggle("has-sched",!!st.sched); cl.toggle("catgrid",!!st.catgrid);
     cl.toggle("talk",!!(st.quick||st.alert||st.tools||st.keys||st.sched));
     g.classList.toggle("fixed",cols>0); if(cols>0) g.style.setProperty("--cols",String(cols)); else g.style.removeProperty("--cols"); }
   $("#modeLabel").textContent=state.mode==="care"?t("modeCare"):t("modeChild");
@@ -1759,7 +1816,7 @@ function applyBodyClasses(){
   $("#addBtn").classList.toggle("hidden",state.mode!=="care");
   $("#setBtn").classList.toggle("hidden",state.mode!=="care");
   $("#doneBtn").classList.toggle("hidden",state.mode!=="care");
-  fitHeader();
+  fitHeader(); fitCats(); renderCatWarn();
 }
 function renderCats(){
   const wrap=$("#cats"); wrap.innerHTML="";
@@ -1767,21 +1824,34 @@ function renderCats(){
   [all,...state.cats].forEach(c=>{
     const b=document.createElement("button"); b.className="cat"+((state.curCat===c.id)?" active":""); b.setAttribute("aria-pressed", state.curCat===c.id?"true":"false");
     b.innerHTML=`<span class="dot" aria-hidden="true">${escapeHtml(String(c.dot||"📁"))}</span>${escapeHtml(c.id==="__fav"?c.name:dispCat(c))}`;
-    b.onclick=()=>{state.curCat=c.id; renderCats(); renderBoard();};
+    b.onclick=()=>{state.curCat=c.id; renderCats(); renderBoard(); document.querySelector("main").scrollTop=0;}; // v62: cada categoría empieza arriba; antes heredaba el desplazamiento de la anterior
     wrap.appendChild(b);
   });
   // En móvil la fila se desliza: la categoría elegida queda a la vista y se marca si hay más ocultas.
   const act=wrap.querySelector(".cat.active");
   if(act && wrap.scrollWidth>wrap.clientWidth) act.scrollIntoView({block:"nearest", inline:"nearest"});
-  catEdges();
+  fitCats(); catEdges();
 }
+/* Todas las categorías a la vez en el móvil (v62, settings.catgrid): 4 columnas, 5 si hay más de 8. El texto se achica
+   hasta que la palabra más larga cabe; si ni así cabe (alemán, letón, ruso), se parte. */
+function fitCats(){
+  const w=$("#cats"); w.classList.toggle("many",w.childElementCount>8); w.style.removeProperty("--catfs");
+  if(!state.settings.catgrid || getComputedStyle(w).display!=="grid") return;
+  const over=()=>[...w.children].some(b=>b.scrollWidth>b.clientWidth);
+  w.classList.add("measuring");
+  for(let f=13; f>=10; f-=.5){ w.style.setProperty("--catfs",f+"px"); if(!over()) break; }
+  w.classList.remove("measuring");
+}
+function renderCatWarn(){ $("#catWarn").classList.toggle("hidden",!(state.settings && state.settings.catNote && !state.settings.catgrid)); }
+$("#catWarnGo").onclick=async()=>{ state.settings.catgrid=true; delete state.settings.catNote; $("#swCatgrid").classList.add("on"); applyBodyClasses(); renderCats(); await save(); };
+$("#catWarnClose").onclick=async()=>{ delete state.settings.catNote; renderCatWarn(); await save(); };
 function catEdges(){
   const w=$("#cats"), max=w.scrollWidth-w.clientWidth, pos=Math.abs(w.scrollLeft);
   w.classList.toggle("more-start", max>2 && pos>2);
   w.classList.toggle("more-end", max>2 && pos<max-2);
 }
 $("#cats").addEventListener("scroll", catEdges, {passive:true});
-window.addEventListener("resize", catEdges);
+window.addEventListener("resize", ()=>{ fitCats(); catEdges(); });
 function currentList(){
   let list=state.pics.slice();
   if(state.curCat==="__fav") list=list.filter(p=>p.fav);
@@ -2436,7 +2506,8 @@ document.addEventListener("click",e=>{ if(swallowClick){ swallowClick=false; e.s
 window.addEventListener("pointerup",()=>{ if(swallowClick) setTimeout(()=>{ swallowClick=false; },350); },true);
 window.addEventListener("pointercancel",()=>{ swallowClick=false; },true);
 function bindSelect(card,p,careMode){
-  const mode=careMode?"release":(state.settings.tap||"release");
+  if(careMode){ [card.querySelector(".img"),card.querySelector(".name")].forEach(el=>{ el.onclick=()=>openEdit(p); }); return; } // v62: en modo editor, tocar la tarjeta la edita
+  const mode=state.settings.tap||"release";
   if(mode==="release"){ [card.querySelector(".img"),card.querySelector(".name")].forEach(el=>{ el.onclick=()=>trySelect(p,card); }); return; }
   if(mode==="press"){ card.addEventListener("pointerdown",e=>{ if(e.button) return; if(trySelect(p,card)) swallowClick=true; }); return; }
   const ms=Math.min(3000,Math.max(200,+state.settings.holdMs||600)); let tm=null;
@@ -2465,7 +2536,7 @@ function buildAccessSelects(){
   const h=+state.settings.holdMs||600; $("#holdRange").value=h; $("#holdOut").textContent=fmtSecs(h);
   $("#holdWrap").classList.toggle("hidden",$("#tapSel").value!=="hold");
   $("#quickEditWrap").classList.toggle("hidden",!state.settings.quick);
-  ["Contrast","Alert","Tools","Quick","Keys","Sched","SchedAll"].forEach(k=>$("#sw"+k).classList.toggle("on",!!state.settings[k.toLowerCase()]));
+  ["Catgrid","Contrast","Alert","Tools","Quick","Keys","Sched","SchedAll"].forEach(k=>$("#sw"+k).classList.toggle("on",!!state.settings[k.toLowerCase()]));
   $("#schedOptWrap").classList.toggle("hidden",!state.settings.sched);
   renderQuickEdit();
 }
@@ -2473,7 +2544,7 @@ function bindSel(id,key,num){ $(id).onchange=async e=>{ state.settings[key]=num?
 bindSel("#label2Sel","label2",false);
 bindSel("#colsSel","cols",true); bindSel("#debSel","debounce",true); bindSel("#labelsSel","labels",false); bindSel("#tapSel","tap",false);
 $("#holdRange").oninput=async e=>{ state.settings.holdMs=+e.target.value||600; $("#holdOut").textContent=fmtSecs(state.settings.holdMs); await save(); renderBoard(); };
-bindToggle("#swContrast","contrast"); bindToggle("#swAlert","alert"); bindToggle("#swTools","tools"); bindToggle("#swQuick","quick");
+bindToggle("#swCatgrid","catgrid"); bindToggle("#swContrast","contrast"); bindToggle("#swAlert","alert"); bindToggle("#swTools","tools"); bindToggle("#swQuick","quick");
 $("#swQuick").addEventListener("click",()=>{ $("#quickEditWrap").classList.toggle("hidden",!state.settings.quick); renderQuickEdit(); });
 
 /* ---- Mover una tarjeta dentro de su categoría (el orden del tablero) ---- */
@@ -3057,7 +3128,7 @@ window.addEventListener("load",()=>setTimeout(autoCheck,8000));
    (claves de texto en NEWS_STR). Se abre sola UNA vez, al entrar en modo editor después de actualizar (nunca en
    modo niño), con lo nuevo desde settings.newsSeen; "Ver las novedades" en Ajustes las muestra todas.
    Al añadir una versión: entrada aquí + textos en los 17 idiomas. Viaja dentro de la app: funciona sin internet. */
-const NEWS=[{v:58, k:["n58a"]},{v:57, k:["n57a"]},{v:54, k:["n54a"]},{v:52, k:["n52a"]},{v:49, k:["n49a"]},{v:41, k:["n41a","n41b"]},{v:40, k:["n40a","n40b","n40c"]},{v:39, k:["n39a"]},{v:38, k:["n38a","n38b"]}];
+const NEWS=[{v:62, k:["n62a","n62b"]},{v:58, k:["n58a"]},{v:57, k:["n57a"]},{v:54, k:["n54a"]},{v:52, k:["n52a"]},{v:49, k:["n49a"]},{v:41, k:["n41a","n41b"]},{v:40, k:["n40a","n40b","n40c"]},{v:39, k:["n39a"]},{v:38, k:["n38a","n38b"]}];
 function renderNews(all){
   const seen=+state.settings.newsSeen||0, L=lang(), box=updQ("#newsList"); box.innerHTML="";
   NEWS.filter(n=>all||n.v>seen).forEach(n=>{

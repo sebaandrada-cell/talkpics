@@ -275,6 +275,54 @@ await action("sentence-stay", async page => {
   ok(!miss.length, `missing texts: ${miss.join(", ")}`);
 });
 
+// v62: every category in sight on a phone, and the five fixes that came with it.
+await action("categories-v62", async (page, reopen) => {
+  const child = () => page.evaluate(() => { state.mode = "child"; applyBodyClasses(); renderCats(); renderBoard(); });
+  const twins = await page.evaluate(() => { const ids = state.pics.filter(p => p.arasaac).map(p => p.img); return ids.length - new Set(ids).size; });
+  ok(twins === 0, `${twins} starter cards share a picture with another one`);
+  // editor: a tap on the card opens its form, not the big picture
+  await page.locator("#grid .pcard .img").first().click();
+  ok(await page.evaluate(() => document.querySelector("#editScrim").classList.contains("show") && !document.querySelector("#zoom").classList.contains("show")), "tapping a card in the editor does not open its form");
+  await page.evaluate(() => document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")));
+  // a category always opens at the top
+  await child();
+  await page.evaluate(() => { document.querySelector("main").scrollTop = 300; });
+  await page.locator("#cats .cat").nth(4).click();
+  ok(await page.evaluate(() => document.querySelector("main").scrollTop === 0), "a category opens half way down");
+  // all the categories in sight, no word cut in two, in every language, upright and sideways
+  const problems = () => page.evaluate(async langs => {
+    const out = [];
+    for (const l of langs) {
+      state.settings.lang = l; applyLang(); renderCats();
+      const nav = document.querySelector("#cats").getBoundingClientRect();
+      for (const c of document.querySelectorAll("#cats .cat")) {
+        const r = c.getBoundingClientRect();
+        if (r.left < -1 || r.right > innerWidth + 1 || r.bottom > Math.min(nav.bottom, innerHeight) + 1 || c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1) out.push(`${l}: ${c.textContent}`);
+      }
+    }
+    return out;
+  }, LANGS);
+  for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }, { width: 844, height: 390 }, { width: 667, height: 375 }]) {
+    await page.setViewportSize(size);
+    const bad = await problems();
+    ok(!bad.length, `${size.width}x${size.height}: ${bad.slice(0, 4).join(", ")}`);
+    ok(await page.evaluate(() => { const m = document.querySelector("main").getBoundingClientRect(), c = document.querySelector(".pcard").getBoundingClientRect(); return c.top >= m.top && c.bottom <= m.bottom; }), `${size.width}x${size.height}: not one whole card fits`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  // a family that already had the app keeps its single row and all its cards; the editor offers the change once
+  const cards = await count(page);
+  await page.evaluate(async () => { state.settings.lang = "es"; delete state.settings.catgrid; state.settings.appVer = "talkpics-v61"; await save(); });
+  await reopen();
+  ok(await count(page) === cards, "updating changed the number of cards");
+  ok(await page.evaluate(() => !document.body.classList.contains("catgrid") && getComputedStyle(document.querySelector("#cats")).display === "flex"), "an existing family got the new layout without asking");
+  ok(await page.locator("#catWarn").isVisible(), "the editor does not offer the new layout");
+  await page.click("#catWarnGo");
+  ok(await page.evaluate(() => document.body.classList.contains("catgrid")), "the offer does not switch it on");
+  await page.waitForTimeout(400); // the save to IndexedDB
+  await reopen();
+  ok(await page.evaluate(() => document.body.classList.contains("catgrid") && document.querySelector("#catWarn").classList.contains("hidden")), "the choice is lost when the app reopens");
+});
+
 // Core words pack (v57): optional, only adds, works from the bundled pictograms and can be taken out again.
 await action("core-words", async page => {
   const snap = () => page.evaluate(() => JSON.stringify([state.cats.filter(c => c.id !== "basicas"), state.pics.filter(p => p.pack !== "basicas")]));
