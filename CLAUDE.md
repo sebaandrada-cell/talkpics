@@ -47,7 +47,8 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 ## Estado a 28 dic 2026
 
-- **v60** (PR en borrador): fuera las donaciones. En la app, el bloque «Apoya TalkPics» de Ajustes; en la web, PayPal, Bizum, los 10 € sugeridos y el motivo «Ayuda con el pago» del formulario. La sección `#precio` se queda (hay enlaces a ella) y dice que es gratis.
+- **v61** (PR #79 en borrador): política de privacidad al día (ARASAAC, voces en línea, formulario, menores), enlace a ella en Ajustes, pie de la web y formulario. No escribir que «cumple» ni que está «certificada».
+- **v60** (PR #78, fusionado): fuera las donaciones. En la app, el bloque «Apoya TalkPics» de Ajustes; en la web, PayPal, Bizum, los 10 € sugeridos y el motivo «Ayuda con el pago» del formulario. La sección `#precio` se queda (hay enlaces a ella) y dice que es gratis.
 - **v59** (PR #77, fusionado): en iPhone y iPad, dentro del navegador y solo en modo editor, aviso (`#iosWarn`) para usar el icono de la pantalla de inicio, con los pasos. Safari y el icono guardan los datos **por separado**: si la familia ya tiene cosas, primero copia .json y luego restaurar dentro del icono. Se cierra para siempre con ✕ (`iosNoteOff`). Traducción automática.
 - **v58** (PR #75, publicada el 23 dic): ajuste «👆 No abrir la tarjeta en grande» (`stripStay`, apagado por defecto, debajo del largo de la frase): al formar frases la tarjeta se oye y se suma sin abrirse. Traducción automática.
 - **v57** (PR #74, publicada el 23 dic): pack opcional de 24 palabras básicas («yo», «mira», «dame»…), con ARASAAC. Botón en Ajustes, apagado hasta que se pulsa, y botón para quitarlo. Traducción automática en 22 idiomas, avisada en Ajustes (`coreMt`); si una persona nativa revisa un idioma, dejar su `coreMt` en "". No está hecho con logopedas: no decirlo.
