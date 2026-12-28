@@ -26,6 +26,4 @@ The name **TalkPics** is not covered by the license. If you publish your own ver
 
 Photos and recordings never leave the device. No analytics, no ads, no accounts.
 
-## Support
-
-TalkPics is free. If it helps you, a donation, even €1, keeps it going: https://sebaandrada-cell.github.io/talkpics/#precio
+TalkPics is free and not for sale. It does not ask for donations.

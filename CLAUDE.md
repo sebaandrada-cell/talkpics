@@ -6,7 +6,7 @@ Responde en español, directo y sin relleno. Distingue hecho comprobado de supos
 
 ## Reglas fijas (no se negocian)
 
-1. Gratis y sin ánimo de lucro. Solo donaciones voluntarias (PayPal en la web; Bizum a petición por el formulario).
+1. 100 % gratis y sin ánimo de lucro. Sin donaciones ni peticiones de dinero en ningún sitio: ni app, ni web, ni textos públicos (decisión del 28 dic 2026).
 2. Sin rastreo: nada de analítica, contadores de visitas, cookies de terceros ni registros de uso. Al abrir la app no sale ninguna petición a terceros.
 3. Funciona sin conexión. Todo lo nuevo tiene que ir empaquetado o en caché del service worker.
 4. A su hija solo se la nombra como "Amelia" en material público: ni edad, ni diagnóstico, ni fotos, ni escenas de casa.
@@ -45,9 +45,10 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 6. PR en borrador contra `TalkPics`. Él fusiona. Pages publica en 1-2 min; la CDN puede servir lo viejo unos 10 min.
 7. Comprobar el despliegue con la API: `gh api repos/sebaandrada-cell/talkpics/pages/builds/latest`.
 
-## Estado a 26 dic 2026
+## Estado a 28 dic 2026
 
-- **v59** (PR en borrador): en iPhone y iPad, dentro del navegador y solo en modo editor, aviso (`#iosWarn`) para usar el icono de la pantalla de inicio, con los pasos. Safari y el icono guardan los datos **por separado**: si la familia ya tiene cosas, primero copia .json y luego restaurar dentro del icono. Se cierra para siempre con ✕ (`iosNoteOff`). Traducción automática.
+- **v60** (PR en borrador): fuera las donaciones. En la app, el bloque «Apoya TalkPics» de Ajustes; en la web, PayPal, Bizum, los 10 € sugeridos y el motivo «Ayuda con el pago» del formulario. La sección `#precio` se queda (hay enlaces a ella) y dice que es gratis.
+- **v59** (PR #77, fusionado): en iPhone y iPad, dentro del navegador y solo en modo editor, aviso (`#iosWarn`) para usar el icono de la pantalla de inicio, con los pasos. Safari y el icono guardan los datos **por separado**: si la familia ya tiene cosas, primero copia .json y luego restaurar dentro del icono. Se cierra para siempre con ✕ (`iosNoteOff`). Traducción automática.
 - **v58** (PR #75, publicada el 23 dic): ajuste «👆 No abrir la tarjeta en grande» (`stripStay`, apagado por defecto, debajo del largo de la frase): al formar frases la tarjeta se oye y se suma sin abrirse. Traducción automática.
 - **v57** (PR #74, publicada el 23 dic): pack opcional de 24 palabras básicas («yo», «mira», «dame»…), con ARASAAC. Botón en Ajustes, apagado hasta que se pulsa, y botón para quitarlo. Traducción automática en 22 idiomas, avisada en Ajustes (`coreMt`); si una persona nativa revisa un idioma, dejar su `coreMt` en "". No está hecho con logopedas: no decirlo.
 - **v55** (PR #72, publicada el 23 dic): el almacenamiento persistente ya no se pide al abrir (Firefox enseñaba su aviso encima de la bienvenida), sino al guardar la primera foto o grabación; quien ya tenía fotos, al entrar en modo editor. La web de presentación ya no lo pide.
