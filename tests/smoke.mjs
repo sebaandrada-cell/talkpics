@@ -425,6 +425,70 @@ await action("offline-search", async page => {
   ok(!(await page.evaluate(() => caches.has(FIND_CACHE))), "the pictograms are not removed");
 });
 
+// v65: cards always in view, schedule timer, "not today" and sharing the sentence. All off until switched on in Settings.
+await action("v65", async page => {
+  await page.evaluate(() => { state.mode = "child"; applyBodyClasses(); renderBoard(); });
+  const shown = sel => page.locator(sel).isVisible();
+  ok(!(await shown("#urgbar")) && !(await shown("#shareStrip")), "the new row or the share button shows on a new install");
+  ok(await page.evaluate(() => !state.settings.urg && !state.settings.schedtimer && !state.settings.schedno && !state.settings.stripShare), "a v65 option is on by default");
+  const miss = await page.evaluate(() => LANG_CODES.flatMap(l => Object.keys(V65_STR.es).filter(k => !V65_STR[l] || !V65_STR[l][k] || I18N[l][k] !== V65_STR[l][k]).map(k => l + ":" + k)));
+  ok(!miss.length, "v65 texts missing: " + miss.join(", "));
+  // Cards always in view: four by default, the same in every category, and a tap says the card.
+  await holdPadlock(page); await page.click("#setBtn"); await page.click("#swUrg");
+  ok((await page.evaluate(() => urgCards().map(p => p.name).join())) === "No,Ayuda,Baño,Me duele", "the row does not start with No, Ayuda, Baño and Me duele");
+  const rows = n => page.waitForFunction(n => document.querySelectorAll("#urgList .srow").length === n, n, { timeout: 3000 }).then(() => true, () => false);
+  await page.locator("#urgList .srow").first().locator("button.danger").click();
+  ok(await rows(3), "a card is not removed from the row");
+  await page.click("#urgAddBtn"); await page.locator("#urgPickGrid button").first().click();
+  ok(await rows(4) && await page.locator("#urgList .srow").count() === 4 && await page.locator("#urgAddBtn").isDisabled(), "the row takes more or fewer than 4 cards");
+  await page.evaluate(() => { document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")); state.mode = "child"; applyBodyClasses(); renderCats(); renderBoard(); });
+  const names = () => page.locator("#urgbar .ucard").evaluateAll(a => a.map(e => e.getAttribute("aria-label")).join());
+  const before = await names(); ok(before.startsWith("Ayuda,Baño,Me duele,"), "wrong cards in the row: " + before);
+  await page.locator("nav .cat").nth(3).click(); ok(await names() === before, "the row changes with the category");
+  await page.locator("#urgbar .ucard").first().click();
+  ok(await page.evaluate(() => lastSaid && lastSaid.p && lastSaid.p.name === "Ayuda"), "a tap on the row does not say the card");
+  await page.evaluate(() => closeZoom()).catch(() => {});
+  await reload(page); ok(await names() === before, "the row is lost on reopening");
+  // Schedule: timer and "not today".
+  await page.evaluate(async () => { document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show"));
+    Object.assign(state.settings, { sched: true, schedSteps: state.pics.slice(0, 3).map(p => p.id), schedIdx: 0 }); await save(); applyBodyClasses(); });
+  await page.click("#schedBtn");
+  ok(!(await shown("#schedTimer")), "the timer shows without being switched on");
+  await page.evaluate(async () => { state.mode = "care"; state.settings.schedall = true; applyBodyClasses(); renderSched(); });
+  ok(await page.locator("#schedSteps .srow button").count() === 9, "the editor shows the not-today button without being switched on");
+  await page.evaluate(async () => { state.settings.schedtimer = true; state.settings.schedno = true; await save(); renderSched(); });
+  const saved = () => page.waitForTimeout(250);
+  await page.locator("#schedSteps .srow").nth(1).locator("button").first().click(); await saved();
+  ok(await page.evaluate(() => JSON.stringify(state.settings.schedNo)) === "[false,true,false]", "the step is not marked as not today");
+  await page.locator("#schedSteps .srow").nth(1).locator("button").nth(1).click(); await saved(); // move it up: the mark goes with its step
+  ok(await page.evaluate(() => JSON.stringify(state.settings.schedNo) + state.settings.schedSteps.indexOf(state.pics[1].id)) === "[true,false,false]0", "the mark does not move with its step");
+  await page.evaluate(() => { state.mode = "child"; applyBodyClasses(); renderSched(); });
+  ok(await page.locator(".schedSlot.now .schedCard.no .notag").isVisible() && (await page.getAttribute(".schedSlot.now .schedCard", "aria-label")).includes("Hoy no"), "the step is not shown or named as not today");
+  await page.click(".schedSlot.now .schedCard"); ok(await page.evaluate(() => lastSaid.text === "Hoy no. " + dispName(state.pics[1])), "a not-today step is not said as such");
+  await page.locator("#timerChips .tchip").nth(2).click();
+  ok(await shown("#timerPie") && /^[45]:\d\d$/.test(await page.textContent("#timerOut")) && !(await shown("#timerChips")), "the timer does not start");
+  await page.evaluate(() => { timerEnd = Date.now() + 200; }); await page.waitForFunction(() => timerUp && document.querySelector("#timerOut").textContent === t("timerUp"));
+  await page.locator("#timerChips .tchip").first().click(); await page.click("#timerStop");
+  ok(await shown("#timerChips") && !(await shown("#timerPie")), "the timer does not stop");
+  await page.evaluate(() => document.querySelector("#schedClose").click());
+  // Share the sentence: a picture with every card, and the ARASAAC credit when there are pictograms.
+  await page.evaluate(async () => { state.settings.strip = true; state.settings.stripShare = true; await save(); applyBodyClasses(); state.strip = state.pics.slice(0, 6); renderStrip();
+    window.__shared = null; navigator.canShare = () => true; navigator.share = async d => { window.__shared = { n: d.files.length, type: d.files[0].type, size: d.files[0].size, text: d.text }; }; });
+  ok(await shown("#shareStrip"), "the share button does not show");
+  const size = await page.evaluate(async () => { const a = await stripCanvas(state.strip), b = await stripCanvas(state.strip.map(p => ({ ...p, arasaac: false }))); return [a.width, a.height, b.height]; });
+  ok(size[0] === 1320 && size[1] > size[2] && size[2] === 600, "wrong picture size " + size);
+  await page.click("#shareStrip"); await page.waitForFunction(() => window.__shared);
+  const sh = await page.evaluate(() => window.__shared);
+  ok(sh.n === 1 && sh.type === "image/png" && sh.size > 5000 && sh.text.split(" ").length >= 6, "wrong share " + JSON.stringify(sh));
+  await page.evaluate(() => { navigator.canShare = undefined; });
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#shareStrip")]);
+  ok(dl.suggestedFilename() === "talkpics.png", "no download where sharing files is not possible");
+  // Everything on, every language, on the narrowest phone.
+  await page.evaluate(() => { state.mode = "care"; applyBodyClasses(); renderBoard(); document.querySelector("#schedBtn").click(); });
+  for (const l of LANGS) { await page.evaluate(x => { state.settings.lang = x; applyLang(); renderBoard(); renderSched(); }, l); await noSideScroll(page, "v65 " + l); }
+  await page.setViewportSize({ width: 390, height: 844 });
+});
+
 // Every bundled pictogram the app can ask for must be in the service worker's list, or it is missing offline.
 {
   const sw = await readFile(join(ROOT, "sw.js"), "utf8"), app = await readFile(join(ROOT, "TalkPics.html"), "utf8");
