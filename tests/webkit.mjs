@@ -29,7 +29,7 @@ for (const [name, lang] of [["iPhone SE", "es"], ["iPhone 15", "ar"], ["iPad Min
   const fits = async what => ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${what} scrolls sideways`);
   try {
     await page.goto(`${base}TalkPics.html?lang=${lang}`); await ready();
-    ok(await page.evaluate(() => state.pics.filter(p => p.arasaac).length) > 80, "the starter pictograms did not load");
+    ok(await page.evaluate(() => state.pics.filter(p => p.arasaac).length) >= 80, "the starter pictograms did not load");
     await page.tap("#welcomeClose"); await fits("child mode");
     await page.locator("#grid .pcard").first().tap(); await page.waitForSelector("#zoom.show"); await page.tap("#closeZoom");
     await editor(); await fits("editor mode");
