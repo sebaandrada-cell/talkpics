@@ -495,6 +495,10 @@ await action("v65", async page => {
   const listed = new Set(JSON.parse(sw.match(/const PICTOS = (\[[\d,]+\])/)[1]));
   const used = [...Object.values(JSON.parse(app.match(/const PICTO_IDS=(\{.*?\});/)[1])), ...JSON.parse(app.match(/const BASIC_PACK=(\[.*?\]);/)[1]).map(c => c[1])];
   const miss = used.filter(id => !listed.has(id));
+  // v66: a new block of texts must not reuse a key that already means something else (v65 replaced the help of "Share the app").
+  const v65 = app.split("\n").find(l => l.startsWith("const V65_STR=")), rest = app.replace(v65, "");
+  const twice = Object.keys(JSON.parse(v65.slice("const V65_STR=".length, -1)).es).filter(k => new RegExp(`[{,\\s]"?${k}"?\\s*:`).test(rest));
+  if (twice.length) failures.push(`V65_STR reuses existing text keys: ${twice}`);
   if (miss.length) failures.push(`sw.js does not cache pictos: ${miss}`);
 }
 
