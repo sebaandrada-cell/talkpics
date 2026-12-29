@@ -383,6 +383,48 @@ await action("iphone-installed", async page => {
   ok(!(await page.locator("#iosWarn").isVisible()), "the advice shows inside the installed app");
 });
 
+// v64: pictograms saved on the device. Nothing is fetched until the family asks; then the search works with no internet.
+await action("offline-search", async page => {
+  const asked = []; page.on("request", r => { if (r.url().includes("/buscar/")) asked.push(r.url()); });
+  await reload(page);
+  await page.evaluate(() => document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")));
+  await holdPadlock(page); await page.click("#setBtn"); await page.waitForTimeout(200);
+  ok(!asked.length, "the pictograms download without being asked for");
+  ok(await page.locator("#findGet").isVisible() && !(await page.locator("#findDel").isVisible()), "wrong buttons before downloading");
+  // A download that fails leaves nothing behind.
+  await page.route("**/buscar/pictos.bin", r => r.fulfill({ status: 200, body: "corto" }));
+  await page.click("#findGet"); await page.waitForFunction(() => document.querySelector("#findMsg").textContent === t("fndFail"));
+  ok(!(await page.evaluate(() => caches.has(FIND_CACHE))), "a failed download stays in the cache");
+  await page.unroute("**/buscar/pictos.bin");
+  await page.click("#findGet"); await page.waitForFunction(() => document.querySelector("#findMsg").textContent === t("fndDone"), null, { timeout: 30000 });
+  await reload(page); // it is still there after closing the app
+  const find = (l, q) => page.evaluate(async ([l, q]) => (await findLocal(q, l)).map(x => x.name), [l, q]);
+  for (const [l, q, want] of [["es","manzanas","manzana"],["es","MAMA","mamá"],["fr","ecole","école"],["hi","पानी","पानी"],["uk","вода","вода"],["ja","りんご","りんご"],["ar","ماء","ماء"],["zh-hans","水","水"],["vi","nước","nước"]]) {
+    const got = await find(l, q); ok(got.length && got[0].toLowerCase().includes(want), `${l} "${q}" gives ${got.slice(0, 5).join(", ") || "nothing"}`);
+  }
+  ok(!(await find("es", "xqzt")).length, "a made-up word gives results");
+  const bad = await page.evaluate(async () => {
+    const d = await findLoad(), out = [];
+    if (d.ids.length !== FIND_N || d.len.length !== FIND_N || d.skin.length !== FIND_N || new Set(d.ids).size !== FIND_N) out.push("ids/len/skin");
+    for (const l of LANG_CODES) { if ((d.n[l] || []).length !== FIND_N) out.push("names " + l); const miss = Object.keys(FIND_STR.es).filter(k => k !== "fndMt" && (!FIND_STR[l][k] || /[{](n|mb)[}]/.test(I18N[l][k]))); if (miss.length) out.push(l + ":" + miss); }
+    for (const i of [0, 700, FIND_N - 1]) { const im = new Image(); im.src = findSrc(i); await im.decode(); if (Math.max(im.naturalWidth, im.naturalHeight) !== 400) out.push("image " + i); }
+    return out;
+  });
+  ok(!bad.length, bad.join("; "));
+  // From the search sheet to a card, with everything outside blocked.
+  await holdPadlock(page); await page.evaluate(() => openArasaac());
+  await page.fill("#araQuery", "manzana"); await page.click("#araGo"); await page.waitForSelector("#araResults button img");
+  await page.waitForTimeout(600); ok(!(await page.textContent("#araStatus")).trim(), "an error shows although there are results");
+  await page.click("#araResults button"); await page.waitForSelector("#editScrim.show");
+  await page.evaluate(() => { document.querySelectorAll(".scrim.show").forEach(e => e.classList.remove("show")); });
+  await page.click("#setBtn"); await page.waitForSelector("#findDel:visible");
+  for (const l of LANGS) { await page.evaluate(x => { state.settings.lang = x; applyLang(); }, l); await noSideScroll(page, "offline search " + l); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click("#findDel"); ok(await page.evaluate(() => caches.has(FIND_CACHE)), "one tap removes the pictograms");
+  await page.click("#findDel"); await page.waitForSelector("#findGet:visible");
+  ok(!(await page.evaluate(() => caches.has(FIND_CACHE))), "the pictograms are not removed");
+});
+
 // Every bundled pictogram the app can ask for must be in the service worker's list, or it is missing offline.
 {
   const sw = await readFile(join(ROOT, "sw.js"), "utf8"), app = await readFile(join(ROOT, "TalkPics.html"), "utf8");
