@@ -1,6 +1,6 @@
 /* TalkPics service worker: guarda la app en el dispositivo para que abra sin internet.
    Para publicar una actualización, cambia el número de VERSION y, igual, APP_VER en TalkPics.html. */
-const VERSION = "talkpics-v62";
+const VERSION = "talkpics-v64";
 // Herramienta de "quitar el fondo" (carpeta bg/, unos 8 MB de descarga): caché aparte que NO se borra al cambiar VERSION,
 // para no volver a descargarla en cada actualización. Si cambian esos archivos, sube este número.
 const BG_CACHE = "tp-bgtool-1";
@@ -52,6 +52,10 @@ self.addEventListener("fetch", e => {
   // Vídeos y peticiones por rangos: directos a la red. La caché no admite respuestas parciales (206)
   // y con ellas el vídeo de la web dejaría de cargar.
   if (req.headers.has("range") || url.pathname.includes("/video/")) return;
+
+  // Pictogramas del buscador (carpeta buscar/, unos 14 MB): los pide y los guarda la app, en su caché "tp-buscar-1", solo si la
+  // familia toca el botón de Ajustes. Aquí no se guardan, para no tenerlos dos veces.
+  if (url.pathname.includes("/buscar/")) return;
 
   if (url.pathname.includes("/bg/") || url.pathname.includes("/pictos/")) {
     e.respondWith((async () => {

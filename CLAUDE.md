@@ -30,6 +30,7 @@ Responde en español, directo y sin relleno. Distingue hecho comprobado de supos
 | `tests/webkit.mjs` | iPhone y iPad en WebKit, el motor de Safari (corre en el PR; no sustituye a un aparato real) |
 | `.github/workflows/` | `smoke.yml` (cada push/PR) y `gitleaks.yml` |
 | `bg/` | Quitar fondo de fotos en el dispositivo (ONNX + U²-Net, ~19,5 MB). No mover |
+| `buscar/` | 1.571 pictogramas de ARASAAC y sus nombres en 23 idiomas, para buscar sin internet (14 MB). Solo se descargan si la familia lo pide. No mover |
 | `video/` | Vídeo demo por idioma de la web |
 | `docs/NOTAS-TECNICAS.md` | Detalle técnico de cada función (inglés). Consultar con `grep`, nunca entero |
 
@@ -47,6 +48,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 
 ## Estado a 28 dic 2026
 
+- **v64** (rama `claude/buscador-sin-conexion`, PR en borrador; la v63 es el icono nuevo, PR #82): Ajustes → «🔎 Buscar pictogramas sin internet» (`#findBox`, apagado hasta que se pulsa). Descarga `buscar/` a su propia caché (`tp-buscar-1`), que sobrevive a las actualizaciones; el buscador enseña primero lo descargado y añade lo de internet. Nombres con traducción automática sin revisar en uk, lv, hi, ja, ne, bn, id, ur, vi y parte de tr (`fndMt`). Selección hecha por Claude, no por logopedas: no decir lo contrario.
 - **v62** (rama `claude/ui-categorias-v62`, PR en borrador): en el móvil se ven todas las categorías a la vez (`settings.catgrid`), en 2 filas de 4; en horizontal, en una columna al lado. Encendido en instalaciones nuevas; a las familias actuales se les ofrece en modo editor (`#catWarn`, `catNote`) y en Ajustes. Cinco arreglos: cada categoría empieza arriba; en horizontal caben tarjetas enteras; las instalaciones nuevas ya no llevan 4 comidas con el mismo dibujo que otra; «Guardar» del editor se llama «Hacer copia» (`lblBackup`); en modo editor, tocar una tarjeta la edita. Traducción automática.
 - **v61** (PR #79, fusionado): política de privacidad al día (ARASAAC, voces en línea, formulario, menores), enlace a ella en Ajustes, pie de la web y formulario. No escribir que «cumple» ni que está «certificada».
 - **v60** (PR #78, fusionado): fuera las donaciones. En la app, el bloque «Apoya TalkPics» de Ajustes; en la web, PayPal, Bizum, los 10 € sugeridos y el motivo «Ayuda con el pago» del formulario. La sección `#precio` se queda (hay enlaces a ella) y dice que es gratis.
