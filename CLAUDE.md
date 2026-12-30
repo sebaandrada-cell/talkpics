@@ -25,6 +25,7 @@ Responde en español, directo y sin relleno. Distingue hecho comprobado de supos
 | `TalkPics.html` | Toda la app (HTML+CSS+JS). ~800 KB, ~3.000 líneas muy largas. Datos en IndexedDB del dispositivo |
 | `index.html` | Web de presentación en 23 idiomas (`<span data-xx>`). ~390 KB |
 | `guia.html` | Guía para familias (modelar con las tarjetas), en español e inglés, enlazada desde «Cómo funciona» de la web. No revisada por logopedas: no decir lo contrario. Si cambia el nombre de una tarjeta o de un ajuste que cita, cambiarlo también aquí |
+| `terms.html` | Condiciones de uso en inglés, español y francés, enlazadas en el pie de la web. El francés es el texto enviado en PDF a Autisme Info Service el 30 dic 2026: si se cambia, poner fecha nueva y cambiar los tres idiomas. No revisadas por un abogado |
 | `sw.js` | Service worker. `VERSION` = versión publicada |
 | `tests/smoke.mjs` | Prueba smoke: 23 idiomas, 390×844 y 320 px, sin peticiones externas. Y acciones del editor (copia, grabar, borrar, varias fotos, restaurar, cuándo se pide el almacenamiento) |
 | `tests/webkit.mjs` | iPhone y iPad en WebKit, el motor de Safari (corre en el PR; no sustituye a un aparato real) |
