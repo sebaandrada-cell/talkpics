@@ -999,7 +999,7 @@
 const PRISTINE_HTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 /* ============ Almacenamiento local (IndexedDB, sin internet) ============ */
 /* Versión de la app: tiene que ser igual que VERSION en sw.js. Súbelos juntos en cada versión. */
-const APP_VER="talkpics-v67";
+const APP_VER="talkpics-v68";
 const verNum=v=>{ const m=/talkpics-v(\d+)/.exec(v||""); return m?+m[1]:0; };
 const DB_NAME="talkpics", STORE="kv";
 let db=null;
@@ -1247,7 +1247,8 @@ function processImage(dataUrl){return new Promise((res)=>{
     const x=c.getContext("2d");
     x.drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,out,out);
     res(c.toDataURL("image/jpeg",0.82));
-  }; img.src=dataUrl;});}
+  }; img.onerror=()=>res(null); // v68: archivo que el navegador no sabe abrir (p. ej. HEIC fuera de Safari)
+  img.src=dataUrl;});}
 
 /* ============ Persistencia ============ */
 /* Guardar espera a que cada escritura se confirme (dbPut): si falta espacio el fallo llega al confirmar.
@@ -1602,11 +1603,13 @@ function speak(text,loud,force){ // loud: a todo volumen; force: aunque "Hablar 
 function warmTTS(){ try{ if("speechSynthesis" in window){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } }catch(e){} }
 /* Reproduce la grabación de un familiar */
 let curAudio=null;
-function playClip(dataUrl,loud){
+function playClip(dataUrl,loud,onFail){ // onFail (v68): la grabación no se puede reproducir en este aparato
   try{ if(curAudio){curAudio.pause();} const a=new Audio(dataUrl);
     a.volume=loud?1:(state.settings.volume==null?1:state.settings.volume);
     if(loud){ const c=getCtx(); if(c){ try{ const g=c.createGain(); g.gain.value=2; c.createMediaElementSource(a).connect(g); g.connect(c.destination); }catch(e){} } } // "más fuerte": amplifica la grabación
-    curAudio=a; a.play().catch(()=>{}); return a;
+    let failed=false; const fail=()=>{ if(failed||curAudio!==a) return; failed=true; curAudio=null; if(onFail) onFail(); }; // si ya suena otra cosa, no se hace nada
+    a.onerror=fail;
+    curAudio=a; a.play().catch(fail); return a;
   }catch(e){ return null; }
 }
 function stopAudio(){ try{ if(curAudio){curAudio.pause(); curAudio=null;} if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} }
@@ -1615,10 +1618,13 @@ function buzz(){ if(state.settings.haptic && navigator.vibrate){ try{navigator.v
 /* Sonido de una tarjeta: grabación del familiar si existe, si no la voz del dispositivo */
 function sayCard(p, onStart, onEnd, loud){
   if(!state.settings.speak){ if(onEnd)onEnd(); return; }
-  if(p.audio){ const a=playClip(p.audio,loud); if(a){ if(onStart)onStart(); a.onended=()=>{ if(onEnd)onEnd(); }; return; } }
-  if("speechSynthesis" in window){ speechSynthesis.cancel(); const u=makeUtter(dispName(p),loud);
-    if(onStart)u.onstart=onStart; if(onEnd)u.onend=onEnd; speechSynthesis.speak(u);
-  } else if(onEnd) onEnd();
+  const voice=()=>{
+    if("speechSynthesis" in window){ speechSynthesis.cancel(); const u=makeUtter(dispName(p),loud);
+      if(onStart)u.onstart=onStart; if(onEnd)u.onend=onEnd; speechSynthesis.speak(u);
+    } else if(onEnd) onEnd(); };
+  // v68: si la grabación no suena (p. ej. hecha en otro aparato con un formato que este no abre), se dice con la voz del dispositivo.
+  if(p.audio){ const a=playClip(p.audio,loud,voice); if(a){ if(onStart)onStart(); a.onended=()=>{ if(onEnd)onEnd(); }; return; } }
+  voice();
 }
 
 /* ============ Idioma (Español / Català) ============ */
@@ -1957,7 +1963,7 @@ function currentList(){
     const q=$("#search").value.trim().toLowerCase();
     if(q) list=list.filter(p=>p.name.toLowerCase().includes(q)||dispName(p).toLowerCase().includes(q)||(p.nameCa||"").toLowerCase().includes(q)||(p.nameEn||"").toLowerCase().includes(q)||(p.tags||[]).some(t=>t.toLowerCase().includes(q)));
     const s=$("#sortSel").value;
-    if(s==="alpha") list.sort((a,b)=>a.name.localeCompare(b.name));
+    if(s==="alpha"){ const L=lang(), loc=(LANG_BY[L]||{}).bcp; list.sort((a,b)=>{ const x=dispName(a), y=dispName(b); try{ return x.localeCompare(y,loc); }catch(e){ return x.localeCompare(y); } }); } // v68: por el nombre que se ve
     else if(s==="recent") list.sort((a,b)=>b.created-a.created);
     else if(s==="used") list.sort((a,b)=>(b.uses||0)-(a.uses||0));
     else list.sort((a,b)=>(a.pos||0)-(b.pos||0));
@@ -2147,15 +2153,20 @@ async function handleFiles(files){
   const arr=[...files]; if(!arr.length) return;
   const cat=state.curCat&&state.curCat!=="__fav"?state.curCat:state.cats[0].id; // todas a la categoría abierta
   // primera abre el editor con su imagen; las demás se guardan con nombre vacío
+  // v68: una imagen que no se puede leer se salta y se avisa; antes la app se quedaba esperando sin decir nada.
+  let ok=0, bad=0;
   for(let i=0;i<arr.length;i++){
-    const dataUrl=await readFile(arr[i]); const img=await processImage(dataUrl);
-    if(i===0){ pending={img, editingId:null, audio:null}; openEditSheet({name:"",cat,tags:[],fav:false}); }
+    const dataUrl=await readFile(arr[i]); const img=dataUrl?await processImage(dataUrl):null;
+    if(!img){ bad++; continue; }
+    if(ok===0){ pending={img, editingId:null, audio:null}; openEditSheet({name:"",cat,tags:[],fav:false}); }
     else { state.pics.push({id:uid(),name:"",img,cat,tags:[],fav:false,uses:0,created:Date.now()+i,pos:state.pics.length+i}); }
+    ok++;
   }
-  if(arr.length>1){markDirty(); await save(); renderBoard(); { const m=t("hManyAdded"); showHint(m.includes("{n}")?m.split("{n}").join(locNum(arr.length,lang())):arr.length+m); }}
+  if(ok>1){markDirty(); await save(); renderBoard(); { const m=t("hManyAdded"); showHint(m.includes("{n}")?m.split("{n}").join(locNum(ok,lang())):ok+m); }}
+  if(bad) showHint(t("hReadFail"),6000);
   ["#fileCam","#fileLib"].forEach(s=>$(s).value="");
 }
-function readFile(f){return new Promise(res=>{const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(f);});}
+function readFile(f){return new Promise(res=>{const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>res(null); r.readAsDataURL(f);});}
 
 /* ============ Buscador de pictogramas ARASAAC ============ */
 /* API pública y gratuita de ARASAAC (sin registro). Solo se usa al buscar; el pictograma
@@ -2419,7 +2430,12 @@ $("#savePic").onclick=async()=>{
   const arasaac=!!(pending&&pending.arasaac);
   if(pending&&pending.editingId){
     const p=state.pics.find(x=>x.id===pending.editingId);
-    Object.assign(p,{name,nameCa,nameEn,cat,tags,fav:editFav,audio,arasaac}); if(pending.img){ if(pending.img!==p.img) delete p.basePicto; p.img=pending.img; } setLocName(p);
+    // v68: en inglés y catalán la tarjeta dice nameEn / nameCa. Si se cambia solo el primer campo («lo que dice en voz alta»)
+    // y el de ese idioma se deja como estaba, el nombre nuevo vale también para ese idioma; antes no cambiaba nada.
+    let nEn=nameEn, nCa=nameCa; { const LX=lang(), ch=name!==p.name;
+      if(ch && LX==="en" && p.nameEn && nameEn===p.nameEn) nEn=name;
+      if(ch && LX==="ca" && p.nameCa && nameCa===p.nameCa) nCa=name; }
+    Object.assign(p,{name,nameCa:nCa,nameEn:nEn,cat,tags,fav:editFav,audio,arasaac}); if(pending.img){ if(pending.img!==p.img) delete p.basePicto; p.img=pending.img; } setLocName(p);
   } else {
     const np={id:uid(),name,nameCa,nameEn,img:pending.img,cat,tags,fav:editFav,audio,arasaac,uses:0,created:Date.now(),pos:state.pics.length};
     setLocName(np); state.pics.push(np);
@@ -2531,7 +2547,7 @@ async function doShare(includePhotos=true){
       if(includePhotos) clearDirty();
       return;
     }
-  }catch(e){ /* cancelado o no disponible → descargamos */ }
+  }catch(e){ if(e && e.name==="AbortError") return; /* v68: cancelado por la persona: ni se descarga ni cuenta como copia. Si no está disponible → descargamos */ }
   downloadHtml(html, fileName);
   if(includePhotos) clearDirty();
 }
@@ -2554,7 +2570,8 @@ $("#exportBtn").onclick=()=>{
    las migraciones de imágenes (seedV10-12 quedan marcadas). */
 let pendingRestore=null;
 function validBackup(d){
-  return !!d && typeof d==="object" && Array.isArray(d.pics) && d.pics.every(p=>p && typeof p==="object" && typeof p.id==="string" && typeof p.name==="string" && typeof p.img==="string")
+  return !!d && typeof d==="object" && Array.isArray(d.pics) && d.pics.every(p=>p && typeof p==="object" && typeof p.id==="string" && typeof p.name==="string" && typeof p.img==="string"
+      && (p.img==="" || /^data:image\//i.test(p.img)) && (p.audio==null || (typeof p.audio==="string" && /^data:/i.test(p.audio)))) // v68: nada que apunte fuera del dispositivo
     && (d.cats===undefined || Array.isArray(d.cats)) && (d.settings===undefined || (d.settings && typeof d.settings==="object" && !Array.isArray(d.settings)));
 }
 $("#importBtn").onclick=()=>{
@@ -3598,7 +3615,7 @@ updQ("#snapRestore").onclick=async()=>{
   if(!(await dbPut("preUpdate",cur)) || !(await dbPut("preUpdateMeta",{date:Date.now(), from:APP_VER, to:APP_VER, kind:"undo"}))){
     // No se pudo guardar lo de ahora: se aborta (y se conserva la copia que había, que dbPut no tocó al fallar).
     showHint(t("saveAbort"),9000); return; }
-  state.pics=snap.pics; state.cats=snap.cats||state.cats; state.settings={...(snap.settings||{}), appVer:APP_VER};
+  state.pics=snap.pics; state.cats=snap.cats||state.cats; state.settings={...(snap.settings||{}), appVer:APP_VER, pictoV54:true}; // v68: pictoV54 para que al reabrir no vuelva a pasar las tarjetas a ARASAAC
   await save(); applyBodyClasses(); applyLang(); renderCats(); renderBoard(); showHint(t("snapRestored"));
 };
 updQ("#snapDel").onclick=async()=>{

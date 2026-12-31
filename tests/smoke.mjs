@@ -172,13 +172,99 @@ await action("photos", async page => {
 await action("restore", async page => {
   const evil = `<img src=x onerror="window.hacked=1">`;
   const data = await page.evaluate(() => JSON.parse(JSON.stringify({ pics: state.pics, cats: state.cats, settings: state.settings })));
-  data.cats[0].dot = evil; data.pics.forEach(p => { p.img = `x')">${evil}`; });
+  data.cats[0].dot = evil; data.pics.forEach(p => { p.img = `data:image/png;base64,x')">${evil}`; });
   await page.click("#setBtn");
   await page.setInputFiles("#fileRestore", { name: "x.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
   await page.waitForFunction(() => document.querySelector("#importBtn").dataset.armed);
   await page.click("#importBtn"); await page.waitForTimeout(600);
   ok(await page.evaluate(() => state.cats[0].dot.includes("onerror")), "the test backup was not restored");
   ok(await page.evaluate(() => !window.hacked && !document.querySelector("#cats img, #grid img")), "a .json backup can run code");
+});
+
+// v68: eight faults found in the review of 31 Dec 2026. None lost photos; each left a family stuck or told them something untrue.
+await action("v68-backup-remote", async page => {
+  // A tampered backup must not make the app ask another server for a picture or a sound.
+  const n = await count(page);
+  for (const bad of [{ img: "https://example.com/a.png" }, { img: "data:image/png;base64,AA", audio: "https://example.com/a.mp3" }]) {
+    await page.evaluate(() => document.querySelector("#setBtn").click());
+    await page.setInputFiles("#fileRestore", { name: "x.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ pics: [{ id: "x1", name: "Hola", cat: "comida", ...bad }] })) });
+    await page.waitForTimeout(300);
+    ok(await page.evaluate(() => !document.querySelector("#importBtn").dataset.armed) && await count(page) === n, "a backup that points outside the device is accepted");
+  }
+});
+
+await action("v68-rename", async page => {
+  const shown = (l, name) => page.evaluate(([l, name]) => { state.settings.lang = l; applyLang(); renderBoard(); return dispName(state.pics.find(p => p.basePicto === name || p.name === name)); }, [l, name]);
+  const id = await page.evaluate(() => state.pics.find(p => p.name === "Agua").id);
+  const rename = async (l, field, text) => {
+    await page.evaluate(([l, id]) => { state.settings.lang = l; applyLang(); openEdit(state.pics.find(p => p.id === id)); }, [l, id]);
+    await page.fill(field, text); await page.click("#savePic"); await page.waitForTimeout(200);
+    return page.evaluate(id => dispName(state.pics.find(p => p.id === id)), id);
+  };
+  ok(await rename("en", "#fName", "Juice") === "Juice", "in English, renaming a starter card in the first field changes nothing");
+  ok(await rename("en", "#fNameEn", "Squash") === "Squash", "the English name field no longer wins");
+  ok(await rename("ca", "#fName", "Suc") === "Suc", "in Catalan, renaming a starter card in the first field changes nothing");
+  ok(await rename("es", "#fName", "Zumo") === "Zumo" && await page.evaluate(id => state.pics.find(p => p.id === id).nameEn, id) === "Squash", "renaming in Spanish touched the English name");
+  // A → Z follows the name on screen, not the Spanish one underneath.
+  const names = await page.evaluate(() => { state.settings.lang = "en"; applyLang(); state.curCat = null; document.querySelector("#sortSel").value = "alpha"; renderCats(); renderBoard();
+    return [...document.querySelectorAll("#grid .pcard")].map(e => e.querySelector(".name").textContent.replace("🔊", "").trim()); });
+  ok(names.length > 5 && names.every((x, i) => !i || names[i - 1].localeCompare(x, "en") <= 0), `A → Z is not in order in English: ${names.slice(0, 6)}`);
+  await page.evaluate(() => { state.settings.lang = "es"; applyLang(); });
+});
+
+await action("v68-unreadable-photo", async page => {
+  const n = await count(page), junk = { name: "IMG_0001.heic", mimeType: "image/heic", buffer: Buffer.from("not a picture") };
+  const hint = () => page.evaluate(() => document.querySelector("#hint").classList.contains("show") && document.querySelector("#hint").textContent === t("hReadFail"));
+  await page.setInputFiles("#fileLib", junk);
+  await page.waitForFunction(() => document.querySelector("#hint").classList.contains("show"), null, { timeout: 5000 }).catch(() => {});
+  ok(await hint(), "a photo that cannot be read fails without a word");
+  ok(await page.evaluate(() => !document.querySelector("#editScrim").classList.contains("show") && document.querySelector("#fileLib").value === ""), "an unreadable photo leaves the editor open or the picker stuck");
+  await page.setInputFiles("#fileLib", [junk, { name: "a.png", mimeType: "image/png", buffer: PNG }, { name: "b.png", mimeType: "image/png", buffer: PNG }]);
+  await page.waitForFunction(m => state.pics.length === m, n + 1, { timeout: 5000 });
+  await page.fill("#fName", "Foto"); await page.click("#savePic"); await page.waitForTimeout(200);
+  ok(await count(page) === n + 2, "the good photos next to an unreadable one are not added");
+});
+
+await action("v68-silent-recording", async page => {
+  // A recording this device cannot play (made on another phone) must fall back to the device voice, and a phrase must go on.
+  const said = await page.evaluate(async () => { const calls = [];
+    speechSynthesis.speak = u => { calls.push(u.text); setTimeout(() => { u.onstart && u.onstart(); u.onend && u.onend(); }, 30); };
+    const p = state.pics.find(x => x.name === "Agua"), q = state.pics.find(x => x.id !== p.id && !x.audio);
+    p.audio = "data:audio/webm;base64,AAAAAAAA"; let ended = false;
+    sayCard(p, null, () => { ended = true; }); await new Promise(r => setTimeout(r, 1500));
+    const one = { calls: calls.slice(), ended }; calls.length = 0;
+    sayItems([p, q]); await new Promise(r => setTimeout(r, 2000));
+    return { one, phrase: calls.slice(), want: [dispName(p), dispName(q)] }; });
+  ok(said.one.ended && said.one.calls.join() === said.want[0], "a recording that cannot be played leaves the card silent");
+  ok(said.phrase.join() === said.want.join(), `a phrase stops at a recording that cannot be played: ${said.phrase}`);
+});
+
+await action("v68-share-cancelled", async page => {
+  await page.locator("#grid .edit").first().click(); await page.click("#savePic"); await page.waitForTimeout(200);
+  ok(await badge(page), "no reminder after a change");
+  await page.evaluate(() => { window.dl = 0; downloadHtml = () => { window.dl++; };
+    Object.defineProperty(navigator, "canShare", { value: () => true, configurable: true });
+    Object.defineProperty(navigator, "share", { value: () => Promise.reject(new DOMException("cancelled", "AbortError")), configurable: true }); });
+  await page.evaluate(() => doShare(true)); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => window.dl === 0), "closing the share menu downloads the file anyway");
+  ok(await badge(page), "closing the share menu counts as a backup made");
+  await page.evaluate(() => Object.defineProperty(navigator, "share", { value: () => Promise.reject(new DOMException("no", "NotAllowedError")), configurable: true }));
+  await page.evaluate(() => doShare(true)); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => window.dl === 1) && !(await badge(page)), "no download when sharing is not possible");
+});
+
+await action("v68-back-to-copy", async (page, reopen) => {
+  // A family on v53 with emojis updates, gets ARASAAC, and goes back to the copy from before the update. It must stay that way.
+  await page.evaluate(async () => { await setPictoStyle("emoji"); const s = state.settings; delete s.pictoStyle; delete s.pictoV54; delete s.pictoV56; delete s.pictoNote; s.appVer = "talkpics-v53"; await save(); });
+  await reopen(); await page.waitForTimeout(600);
+  const picto = () => page.evaluate(() => state.pics.filter(p => p.basePicto).length);
+  ok(await picto() > 50, "the test install did not move to ARASAAC on update");
+  await page.evaluate(() => document.querySelector("#setBtn").click()); await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector("#snapRestore").click()); await page.waitForTimeout(200);
+  await page.evaluate(() => document.querySelector("#snapRestore").click()); await page.waitForTimeout(800);
+  ok(await picto() === 0, "going back to the copy did not bring the old cards");
+  await reopen(); await page.waitForTimeout(600);
+  ok(await picto() === 0, "after going back to the copy, reopening the app changes the cards again");
 });
 
 // Persistent storage (v55): Firefox shows a permission prompt, and it used to cover the welcome sheet on the first visit.
@@ -500,6 +586,9 @@ await action("v65", async page => {
   const twice = Object.keys(JSON.parse(v65.slice("const V65_STR=".length, -1)).es).filter(k => new RegExp(`[{,\\s]"?${k}"?\\s*:`).test(rest));
   if (twice.length) failures.push(`V65_STR reuses existing text keys: ${twice}`);
   if (miss.length) failures.push(`sw.js does not cache pictos: ${miss}`);
+  // v68: the guide, the privacy policy and the terms must open offline even if nobody visited them before.
+  const off = ["guia.html", "privacy.html", "terms.html"].filter(p => !sw.includes(`"${p}"`));
+  if (off.length) failures.push(`sw.js does not keep for offline: ${off}`);
 }
 
 await browser.close();
