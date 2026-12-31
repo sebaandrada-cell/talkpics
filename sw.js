@@ -1,6 +1,6 @@
 /* TalkPics service worker: guarda la app en el dispositivo para que abra sin internet.
    Para publicar una actualización, cambia el número de VERSION y, igual, APP_VER en TalkPics.html. */
-const VERSION = "talkpics-v67";
+const VERSION = "talkpics-v68";
 // Herramienta de "quitar el fondo" (carpeta bg/, unos 8 MB de descarga): caché aparte que NO se borra al cambiar VERSION,
 // para no volver a descargarla en cada actualización. Si cambian esos archivos, sube este número.
 const BG_CACHE = "tp-bgtool-1";
@@ -16,7 +16,8 @@ const CORE = [
   "apple-touch-icon.png", "favicon.png"
 ];
 // Opcionales: si fallan, la instalación sigue.
-const OPTIONAL = ["qr-talkpics.png", "og.png"];
+// guia, privacy y terms: para que abran sin internet aunque no se hayan visitado (antes salía la app en su lugar).
+const OPTIONAL = ["qr-talkpics.png", "og.png", "guia.html", "privacy.html", "terms.html"];
 
 self.addEventListener("install", e => {
   // cache: "reload": la versión nueva se descarga de la web, nunca de la caché HTTP del navegador,
