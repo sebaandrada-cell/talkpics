@@ -6,7 +6,7 @@ Licencia / License: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-
 Propiedad / Owner: Gobierno de Aragón (España)
 
 pictos.bin reúne 1.571 pictogramas de ARASAAC reducidos a 400 px sobre fondo blanco (WebP, uno detrás de otro).
-nombres.json lleva su número de ARASAAC, su tamaño en bytes y sus nombres en 23 idiomas: los de ARASAAC donde existen;
-en ucraniano, letón, hindi, japonés, nepalí, bengalí, indonesio, urdu, vietnamita y parte del turco, y unos pocos en otros
+nombres.json lleva su número de ARASAAC, su tamaño en bytes y sus nombres en 26 idiomas: los de ARASAAC donde existen;
+en ucraniano, letón, hindi, japonés, nepalí, bengalí, indonesio, urdu, vietnamita, danés, más de la mitad del noruego y parte del turco y del sueco, y unos pocos en otros
 idiomas, son traducción automática sin revisar.
 pictos.bin holds 1,571 ARASAAC pictograms resized to 400 px on white; nombres.json, their numbers, sizes and names.

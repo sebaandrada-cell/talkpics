@@ -24,15 +24,15 @@ Responde en español, directo y sin relleno. Distingue hecho comprobado de supos
 | Archivo | Qué es |
 |---|---|
 | `TalkPics.html` | Toda la app (HTML+CSS+JS). ~800 KB, ~3.000 líneas muy largas. Datos en IndexedDB del dispositivo |
-| `index.html` | Web de presentación en 23 idiomas (`<span data-xx>`). ~390 KB |
+| `index.html` | Web de presentación en 26 idiomas (`<span data-xx>`). ~390 KB |
 | `guia.html` | Guía para familias (modelar con las tarjetas), en español e inglés, enlazada desde «Cómo funciona» de la web. No revisada por logopedas: no decir lo contrario. Si cambia el nombre de una tarjeta o de un ajuste que cita, cambiarlo también aquí |
 | `terms.html` | Condiciones de uso en inglés, español y francés, enlazadas en el pie de la web. El francés es el texto enviado en PDF a Autisme Info Service el 30 dic 2026: si se cambia, poner fecha nueva y cambiar los tres idiomas. No revisadas por un abogado |
 | `sw.js` | Service worker. `VERSION` = versión publicada |
-| `tests/smoke.mjs` | Prueba smoke: 23 idiomas, 390×844 y 320 px, sin peticiones externas. Y acciones del editor (copia, grabar, borrar, varias fotos, restaurar, cuándo se pide el almacenamiento) |
+| `tests/smoke.mjs` | Prueba smoke: 26 idiomas, 390×844 y 320 px, sin peticiones externas. Y acciones del editor (copia, grabar, borrar, varias fotos, restaurar, cuándo se pide el almacenamiento) |
 | `tests/webkit.mjs` | iPhone y iPad en WebKit, el motor de Safari (corre en el PR; no sustituye a un aparato real) |
 | `.github/workflows/` | `smoke.yml` (cada push/PR) y `gitleaks.yml` |
 | `bg/` | Quitar fondo de fotos en el dispositivo (ONNX + U²-Net, ~19,5 MB). No mover |
-| `buscar/` | 1.571 pictogramas de ARASAAC y sus nombres en 23 idiomas, para buscar sin internet (14 MB). Solo se descargan si la familia lo pide. No mover |
+| `buscar/` | 1.571 pictogramas de ARASAAC y sus nombres en 26 idiomas, para buscar sin internet (14 MB). Solo se descargan si la familia lo pide. No mover |
 | `video/` | Vídeo demo por idioma de la web |
 | `docs/NOTAS-TECNICAS.md` | Detalle técnico de cada función (inglés). Consultar con `grep`, nunca entero |
 
@@ -43,7 +43,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 1. Rama desde `TalkPics`: `git switch TalkPics && git pull && git switch -c claude/<tema>`.
 2. Subir `VERSION` en `sw.js` y `APP_VER` en `TalkPics.html` al mismo valor (`talkpics-vNN`). Si difieren, las familias ven avisos de actualización falsos.
 3. Si las familias deben enterarse: entrada en `NEWS` con textos en todos los idiomas.
-4. Texto nuevo de interfaz: añadirlo también en `LANG_PACKS` (hi, bn, id, ur, tr, vi), o esos idiomas lo muestran en inglés. Reglas con left/right necesitan su espejo `[dir=rtl]` (he, ar, ur).
+4. Texto nuevo de interfaz: añadirlo también en `LANG_PACKS` (hi, bn, id, ur, tr, vi, nb, da, sv), o esos idiomas lo muestran en inglés. Reglas con left/right necesitan su espejo `[dir=rtl]` (he, ar, ur).
 5. Probar: `npm install --no-save playwright@1.63.0 && npx playwright install chromium && node tests/smoke.mjs` (corre igualmente en el PR).
 6. PR en borrador contra `TalkPics`. Él fusiona. Pages publica en 1-2 min; la CDN puede servir lo viejo unos 10 min.
 7. Comprobar el despliegue con la API: `gh api repos/sebaandrada-cell/talkpics/pages/builds/latest`.
@@ -51,6 +51,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 ## Estado a 28 dic 2026
 
 - **Portada de la web** (solo `index.html`, sin versión nueva): bajo los botones, lista `.facts` con «Gratis, hoy y siempre», «Funciona sin internet» y «La app no recopila datos de nadie» (pedido por él el 29 dic). El sujeto es siempre «la app»: el formulario de la web es aparte y lo explica `privacy.html`. Traducción automática en los idiomas añadidos.
+- **v67**: noruego (bokmål), danés y sueco en la app, la web, el buscador sin internet y el vídeo. Traducción automática sin revisión nativa: no decir lo contrario. Los nombres de ARASAAC en sueco y noruego traían erratas y palabrotas; corregidos en `buscar/nombres.json`, pero la búsqueda por internet los enseña tal cual. Sin entrada en `NEWS`. `terms.html` pasa a 26 idiomas con fecha 31 dic.
 - **v66**: arreglo. La v65 reutilizó la clave `shareHelp` y pisó la ayuda de «Compartir / Exportar la aplicación» en los 23 idiomas; la nueva se llama `shareStripHelp` y la prueba smoke avisa si `V65_STR` repite una clave. Antes de añadir un bloque de textos, buscar cada clave con `grep`.
 - **v65** (PR #86, fusionado y publicado el 29 dic): cuatro opciones nuevas, todas apagadas hasta activarlas en Ajustes. «📌 Tarjetas siempre a la vista» (`urg`, `urgIds`, fila `#urgbar` de hasta 4 tarjetas igual en todas las categorías; propone No, Ayuda, Baño y Me duele). En la agenda, «⏱️ Temporizador» (`schedtimer`, círculo que se vacía, 1 a 30 min, solo en memoria) y «🚫 Marcar hoy no» (`schedno`, `schedNo`, botón 🚫 en modo editor; el paso sale tachado y se dice «Hoy no»). «📤 Compartir la frase como imagen» (`stripShare`, botón junto a la frase; lleva la atribución de ARASAAC; si el aparato no comparte archivos, descarga). La guía explica cómo dejar el aparato fijo en la app (Acceso guiado y Fijar aplicaciones). Traducción automática en 22 idiomas (`V65_STR`). Sin probar en móvil real: compartir en iPhone y el sonido del temporizador.
 - **v64** (rama `claude/buscador-sin-conexion`, PR #83, fusionado): Ajustes → «🔎 Buscar pictogramas sin internet» (`#findBox`, apagado hasta que se pulsa). Descarga `buscar/` a su propia caché (`tp-buscar-1`), que sobrevive a las actualizaciones; el buscador enseña primero lo descargado y añade lo de internet. Nombres con traducción automática sin revisar en uk, lv, hi, ja, ne, bn, id, ur, vi y parte de tr (`fndMt`). Selección hecha por Claude, no por logopedas: no decir lo contrario.
@@ -66,7 +67,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 - **v53** (23 dic): el aviso de «Guardar» se conserva al cerrar la app (clave `dirty` de IndexedDB) y lo apaga también la copia .json; una grabación cancelada ya no pasa a otra tarjeta; borrar tarjeta pide dos toques; varias fotos van a la categoría abierta; una copia .json manipulada no ejecuta código. La prueba smoke comprueba estas cinco acciones.
 - v52 (PR #69): leer la frase de corrido y voz hasta 1.8. v51 (PR #68): nepalí «वर्ग».
 - v50 (PR #66, 16 dic): revisión con DeepSeek de zh-hans, zh-hant, ja y ko (tratamiento coherente, sin «他»/«あなた», un solo término para pictograma, palabras de Taiwán). Antes, v49 (PR #64): pictogramas ARASAAC en las tarjetas iniciales (ver abajo). Antes, v48 (PR #62): cabecera del editor sin scroll lateral a 320-375 px, titular turco, árabe «ذوي التوحّد».
-- 23 idiomas. Revisión nativa hecha en nepalí (AutismCare Nepal Society, con crédito en la app) y vietnamita parcial ("con" → "tôi", v46). zh-hans, zh-hant, ja y ko revisados por IA (DeepSeek, v50), no por nativos. Al revisar con IA: comparar cada propuesta con el texto actual (DeepSeek quita los U+FE0F de los emojis y a veces se come frases) y no aceptar cambios en fldName/fldNameLoc/phName ni en el dos puntos de las etiquetas aria. Sin revisar: hi, bn, id, ur, tr y el resto de los añadidos después de es/ca/en.
+- 26 idiomas. Revisión nativa hecha en nepalí (AutismCare Nepal Society, con crédito en la app) y vietnamita parcial ("con" → "tôi", v46). zh-hans, zh-hant, ja y ko revisados por IA (DeepSeek, v50), no por nativos. Al revisar con IA: comparar cada propuesta con el texto actual (DeepSeek quita los U+FE0F de los emojis y a veces se come frases) y no aceptar cambios en fldName/fldNameLoc/phName ni en el dos puntos de las etiquetas aria. Sin revisar: hi, bn, id, ur, tr y el resto de los añadidos después de es/ca/en.
 - Google Play: prueba cerrada, sin testers suficientes. El keystore está en su Mac y la contraseña en el llavero de Apple: nunca en el repo.
 
 ## ARASAAC en las tarjetas iniciales (v49, publicada)
@@ -86,7 +87,7 @@ Web: https://sebaandrada-cell.github.io/talkpics/ · Enlaces cortos: https://tin
 1. **ARASAAC en tarjetas**: publicado en v49. Falta probarlo en móvil real (va junto con el punto 2).
 2. **Probar en aparatos reales** (la v58 pasó el 26 dic en simulación: móviles, tablets, actualización desde v48, v52 y v53, sin conexión y axe sin fallos). Falta lo que no se simula: voz en iPhone, icono de inicio con copia y restaurar, y TalkBack/VoiceOver.
 3. **Google Play**: confirmar estado de la prueba cerrada y testers. Siguiente: preguntarle qué ve en Play Console.
-4. **Revisores nativos hi/bn/id/ur/tr/vi**: hojas enviadas el 7 dic. Siguiente: esperar; si alguien devuelve una hoja, aplicarla en un PR.
+4. **Revisores nativos hi/bn/id/ur/tr/vi**: hojas enviadas el 7 dic. **nb/da/sv**: hojas hechas el 31 dic, sin enviar. Siguiente: esperar; si alguien devuelve una hoja, aplicarla en un PR.
 5. **Ramas viejas**: borradas en diciembre; quedan las de los últimos PR ya fusionados.
 6. **Assistive Tech News**: artículo aprobado pero su formulario daba error 503. Siguiente: reintentar el envío.
 7. **DM de Instagram** (119 cuentas en tandas de 15/día): los envía él, o Claude desde su Chrome si dice "envíalos".
@@ -123,7 +124,7 @@ Los correos de contacto y el detalle de cada hilo están en la carpeta de proyec
 - Sin barrido por conmutador ni predicción de palabras (por ahora).
 - Ningún correo ni teléfono personal visible en la web: contacto por formulario (Web3Forms).
 - Repo público. No se reescribe el historial de git.
-- En textos nuevos: "23 idiomas". No prometer "sin rastreo" con esas palabras si la web no lo dice igual.
+- En textos nuevos: "26 idiomas". No prometer "sin rastreo" con esas palabras si la web no lo dice igual.
 - LinkedIn: solo actualizaciones cortas (ya hubo post de presentación).
 
 ## Trucos aprendidos
