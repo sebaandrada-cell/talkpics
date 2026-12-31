@@ -1,4 +1,4 @@
-// Smoke test: opens the app and the landing page in the 23 languages and fails
+// Smoke test: opens the app and the landing page in the 26 languages and fails
 // if the page throws a JavaScript error or the board shows no cards.
 // Runs offline: every request outside the local server is blocked.
 // Usage: node tests/smoke.mjs   (needs the "playwright" package and Chromium)
@@ -8,7 +8,7 @@ import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const LANGS = ["es","ca","en","fr","it","pt","de","lv","uk","ru","ne","he","ar","zh-hans","zh-hant","ja","ko","hi","bn","id","ur","tr","vi"];
+const LANGS = ["es","ca","en","fr","it","pt","de","lv","uk","ru","ne","he","ar","zh-hans","zh-hant","ja","ko","hi","bn","id","ur","tr","vi","nb","da","sv"];
 const TYPES = { ".html":"text/html; charset=utf-8", ".js":"text/javascript", ".mjs":"text/javascript",
   ".json":"application/json", ".webmanifest":"application/manifest+json", ".png":"image/png",
   ".svg":"image/svg+xml", ".jpg":"image/jpeg", ".webp":"image/webp", ".mp4":"video/mp4", ".pdf":"application/pdf" };
